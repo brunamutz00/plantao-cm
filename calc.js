@@ -415,6 +415,13 @@
     return { total: s, texto: s >= 2 ? 'TVP provável (≥ 2): Doppler' : 'TVP improvável (< 2): D-dímero', nivel: s >= 2 ? 'atencao' : 'ok' };
   }
 
+  /* Pádua (risco de TEV no paciente clínico internado). ≥ 4: alto risco. */
+  const PADUA_PESOS = { cancer: 3, tevPrevio: 3, mobilidade: 3, trombofilia: 3, trauma: 2, idade70: 1, icIr: 1, iamAvc: 1, infeccao: 1, obesidade: 1, hormonio: 1 };
+  function padua(p) {
+    const total = Object.keys(PADUA_PESOS).reduce((a, k) => a + (p[k] ? PADUA_PESOS[k] : 0), 0);
+    return { total, alto: total >= 4, nivel: total >= 4 ? 'atencao' : 'ok' };
+  }
+
   function cha2ds2va(p) {
     const s = (p.ic ? 1 : 0) + (p.has ? 1 : 0) + (p.idade >= 75 ? 2 : p.idade >= 65 ? 1 : 0) + (p.dm ? 1 : 0) + (p.avc ? 2 : 0) + (p.vasc ? 1 : 0);
     const vasc = s + (p.sexo === 'F' ? 1 : 0);
@@ -487,7 +494,7 @@
     adrogue, planoHiponatremia, bolusSalina3, planoHipernatremia,
     gasometria,
     fcPorRR, qtc, qtModificadoQRSLargo, classificaQTc, eixo,
-    news2, qsofa, curb65, wellsTEP, wellsTVP, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
+    news2, qsofa, curb65, wellsTEP, wellsTVP, padua, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
     converteCorticoide, converteOpioide
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Calc;

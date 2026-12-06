@@ -2,11 +2,12 @@
 
 Ferramenta de bolso para plantão de enfermaria de clínica médica, como aplicativo web instalável no celular.
 
+- **Condutas** (conteúdo próprio, com referência): intercorrências graves (dor torácica, dispneia e EAP, choque e sepse, rebaixamento, convulsão, hipo e hiperglicemia, FA com alta resposta, sangramento digestivo), queixas do plantão (febre, dor, náusea, delirium, insônia, constipação, retenção urinária, PA elevada) e prescrição (antibióticos por foco, insulina, anticoagulação e reversão, profilaxia de TEV, transfusão), cada uma com prescrição exemplo para copiar.
 - **Reposição** com prescrição pronta para copiar: K⁺ (VO e EV, com concentração, velocidade e limites por acesso), Mg²⁺, Na⁺ (hipo e hipernatremia por Adrogué-Madias, bolus de NaCl 3% e preparo), Ca²⁺ (hipo e hipercalcemia), fósforo e hipercalemia (passo a passo).
 - **Gasometria** passo a passo: distúrbio primário, compensação, ânion gap corrigido, delta-delta, P/F, gradiente A-a, gap osmolar e texto pronto para a evolução.
 - **ECG**: frequência, QTc (Bazett, Fridericia, Framingham, Hodges; correção para QRS largo), eixo, roteiro de leitura e achados graves.
 - **Raio X de tórax**: roteiro ABCDE, posição de dispositivos, sinal da silhueta e padrões.
-- **Escores**: função renal (CKD-EPI 2021, Cockcroft-Gault), correções, NEWS2, qSOFA, CURB-65, Wells (TEP e TVP), CHA₂DS₂-VA, HAS-BLED, Child-Pugh, MELD-Na, Glasgow, corticoides e opioides.
+- **Escores**: função renal (CKD-EPI 2021, Cockcroft-Gault), correções, NEWS2, qSOFA, CURB-65, Wells (TEP e TVP), Pádua, CHA₂DS₂-VA, HAS-BLED, Child-Pugh, MELD-Na, Glasgow, corticoides e opioides.
 - **Ajustes**: apresentações da farmácia e limites de segurança editáveis.
 
 Funciona sem internet depois da primeira abertura. Dados do paciente (só peso, idade, sexo, altura e creatinina, sem nome), ajustes e marcações ficam no aparelho (localStorage). Nada é enviado para servidor.
@@ -14,6 +15,7 @@ Funciona sem internet depois da primeira abertura. Dados do paciente (só peso, 
 ## Estrutura
 
 - `calc.js`: todas as fórmulas, sem dependência da tela.
+- `condutas.js`: textos das condutas (um objeto por tema).
 - `app.js`: telas.
 - `tests/calc.test.js`: casos conhecidos para cada fórmula. Rodar com `node tests/calc.test.js`.
 - `tools/build-sw.js`: gera o `sw.js` (cache offline). Rodar antes de publicar uma versão nova.

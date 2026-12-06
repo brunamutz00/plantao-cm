@@ -183,5 +183,23 @@ t('Morfina EV 10 mg/dia → oxicodona VO 20 mg bruto', () => {
   perto(r.mme, 30, 0.001); perto(r.bruto, 20, 0.001); perto(r.ajustado, 14, 0.001);
 });
 
+/* Pádua */
+t('Pádua: câncer + idade ≥ 70 = 4, alto risco', () => { const r = C.padua({ cancer: true, idade70: true }); assert.strictEqual(r.total, 4); assert.strictEqual(r.alto, true); });
+t('Pádua: IC + infecção + obesidade = 3, baixo risco', () => { const r = C.padua({ icIr: true, infeccao: true, obesidade: true }); assert.strictEqual(r.total, 3); assert.strictEqual(r.alto, false); });
+t('Pádua: todos = 20', () => assert.strictEqual(C.padua({ cancer: 1, tevPrevio: 1, mobilidade: 1, trombofilia: 1, trauma: 1, idade70: 1, icIr: 1, iamAvc: 1, infeccao: 1, obesidade: 1, hormonio: 1 }).total, 20));
+
+/* Conteúdo das condutas: estrutura */
+const CD = require('../condutas.js');
+t('Condutas: ids únicos, grupo válido, campos obrigatórios', () => {
+  const ids = new Set();
+  for (const c of CD.CONDUTAS) {
+    if (ids.has(c.id)) throw new Error('id repetido ' + c.id); ids.add(c.id);
+    if (!CD.GRUPOS[c.grupo]) throw new Error('grupo inválido ' + c.id);
+    for (const k of ['titulo', 'resumo', 'busca', 'rx', 'ref']) if (!c[k]) throw new Error(k + ' vazio em ' + c.id);
+    if (!c.secoes.length || c.secoes.some(([t, it]) => !t || !it.length)) throw new Error('seção vazia em ' + c.id);
+  }
+  for (const g of Object.keys(CD.GRUPOS)) if (!CD.CONDUTAS.some((c) => c.grupo === g)) throw new Error('grupo sem conduta ' + g);
+});
+
 console.log(`${n - falhas}/${n} testes passaram`);
 if (falhas) process.exit(1);

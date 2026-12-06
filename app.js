@@ -2,7 +2,10 @@
 (function () {
   'use strict';
   const C = window.Calc;
-  const VERSAO = '1.0.0';
+  const VERSAO = '1.1.0';
+  const CD = window.Condutas;
+  // Página de IA no claude.ai (usa a assinatura de quem abre; nada passa por este app)
+  const IA_URL = '';
 
   /* ================= utilidades ================= */
   const $ = (s, el = document) => el.querySelector(s);
@@ -775,6 +778,7 @@
     ['curb65', 'CURB-65', 'Pneumonia comunitária'],
     ['wellstep', 'Wells TEP', 'Probabilidade pré-teste de TEP'],
     ['wellstvp', 'Wells TVP', 'Probabilidade pré-teste de TVP'],
+    ['padua', 'Pádua', 'Risco de TEV: profilaxia'],
     ['chads', 'CHA₂DS₂-VA', 'FA: anticoagulação'],
     ['hasbled', 'HAS-BLED', 'FA: risco de sangramento'],
     ['child', 'Child-Pugh', 'Cirrose: gravidade'],
@@ -868,6 +872,14 @@
     return big(s.total, 'pontos') + sti(s.nivel, s.texto + '.');
   }, 'Wells et al., NEJM 2003.');
 
+  const PADUA_ITENS = [['cancer', 'Câncer ativo (3)'], ['tevPrevio', 'TEV prévio, exceto trombose superficial (3)'], ['mobilidade', 'Mobilidade reduzida ≥ 3 dias (3)'], ['trombofilia', 'Trombofilia conhecida (3)'], ['trauma', 'Trauma ou cirurgia no último mês (2)'], ['idade70', 'Idade ≥ 70 anos (1)'], ['icIr', 'Insuficiência cardíaca ou respiratória (1)'], ['iamAvc', 'IAM ou AVC isquêmico agudo (1)'], ['infeccao', 'Infecção aguda ou doença reumatológica (1)'], ['obesidade', 'Obesidade, IMC ≥ 30 (1)'], ['hormonio', 'Terapia hormonal em curso (1)']];
+  ESC.padua = (c) => ficha(c, 'e-padua', `<div class="chks">${PADUA_ITENS.map(([k, t]) => chk(k, t)).join('')}</div>`, (r) => {
+    const p = {}; PADUA_ITENS.forEach(([k]) => { p[k] = K(r, k); });
+    const s = C.padua(p);
+    return big(s.total, 'pontos') + sti(s.nivel, s.alto ? 'Alto risco (≥ 4): profilaxia indicada se não houver contraindicação.' : 'Baixo risco (< 4): profilaxia farmacológica não indicada; estimule deambulação.') +
+      `<p class="small" style="margin-top:8px"><a href="#/condutas/profilaxia-tev">Doses e contraindicações › Condutas</a></p>`;
+  }, 'Barbar S et al. J Thromb Haemost 2010.');
+
   ESC.chads = (c) => ficha(c, 'e-chads', `<div class="grid">${inp('idade', 'Idade', 'anos', { pac: 'idade' })}${sexoSel()}</div><div class="chks">${chk('ic', 'Insuficiência cardíaca ou FE reduzida')}${chk('has', 'Hipertensão')}${chk('dm', 'Diabetes')}${chk('avc', 'AVC, AIT ou tromboembolismo prévio (2)')}${chk('vasc', 'Doença vascular (IAM, DAP, placa aórtica)')}</div>`, (r) => {
     const idade = N(r, 'idade');
     if (!okn(idade)) return falta('Digite a idade.');
@@ -949,6 +961,71 @@
   ];
   const getP = (o, p) => p.split('.').reduce((a, k) => a && a[k], o);
   const setP = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((a, k) => (a[k] = a[k] || {}), o)[last] = v; };
+  /* ================================================================
+     CONDUTAS
+     ================================================================ */
+  const semAcento = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const VER = {
+    'dor-toracica': [['#/ecg/graves', 'ECG: achados graves'], ['#/escores/wellstep', 'Wells TEP']],
+    'dispneia-eap': [['#/gaso', 'Gasometria'], ['#/rx/padroes', 'Raio X: padrões']],
+    'choque-sepse': [['#/escores/qsofa', 'qSOFA'], ['#/escores/news2', 'NEWS2'], ['#/condutas/antibioticos', 'Antibióticos por foco']],
+    'rebaixamento': [['#/escores/glasgow', 'Glasgow'], ['#/gaso', 'Gasometria'], ['#/reposicao/na', 'Sódio']],
+    'convulsao': [['#/reposicao/na', 'Sódio'], ['#/reposicao/mg', 'Magnésio'], ['#/reposicao/ca', 'Cálcio']],
+    'hipoglicemia': [['#/condutas/insulina', 'Insulina na enfermaria']],
+    'hiperglicemia-cad': [['#/gaso', 'Gasometria'], ['#/escores/correcoes', 'Na corrigido e osmolalidade'], ['#/reposicao/k', 'Reposição de K⁺']],
+    'fa-alta-resposta': [['#/escores/chads', 'CHA₂DS₂-VA'], ['#/escores/hasbled', 'HAS-BLED'], ['#/reposicao/mg', 'Magnésio']],
+    'hda': [['#/condutas/anticoagulacao', 'Reversão de anticoagulação'], ['#/condutas/transfusao', 'Transfusão'], ['#/escores/child', 'Child-Pugh']],
+    'febre': [['#/escores/news2', 'NEWS2'], ['#/condutas/choque-sepse', 'Sepse'], ['#/condutas/antibioticos', 'Antibióticos por foco']],
+    'dor': [['#/escores/opioide', 'Conversão de opioides'], ['#/escores/renal', 'Função renal']],
+    'delirium': [['#/escores/glasgow', 'Glasgow']],
+    'antibioticos': [['#/escores/renal', 'Função renal'], ['#/escores/curb65', 'CURB-65']],
+    'insulina': [['#/condutas/hipoglicemia', 'Hipoglicemia'], ['#/condutas/hiperglicemia-cad', 'CAD e EHH']],
+    'anticoagulacao': [['#/escores/renal', 'Função renal'], ['#/escores/hasbled', 'HAS-BLED']],
+    'profilaxia-tev': [['#/escores/padua', 'Pádua'], ['#/escores/renal', 'Função renal']],
+    'transfusao': [['#/condutas/anticoagulacao', 'Reversão de anticoagulação']]
+  };
+  const iaCard = () => IA_URL ? `<a class="tile ia" href="${IA_URL}" target="_blank" rel="noopener"><b>Perguntar à IA ↗</b><small>Caso, foto de ECG, raio X ou gasometria. Abre no claude.ai.</small></a>` : '';
+  const condTile = (c) => `<a class="tile" href="#/condutas/${c.id}"><b>${c.titulo}</b><small>${c.resumo}</small></a>`;
+  let BUSCA = '';
+  SECOES.condutas = (app, sub) => {
+    const c = sub[0] && CD.CONDUTAS.find((x) => x.id === sub[0]);
+    if (c) return condutaDetalhe(app, c);
+    app.innerHTML = `<label class="f busca"><span class="sr">Buscar conduta</span><span class="in"><input id="busca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar: sepse, FA, insulina, delirium…"></span></label>
+      <div id="clista"></div>`;
+    const input = $('#busca', app), lista = $('#clista', app);
+    input.value = BUSCA;
+    const desenha = () => {
+      BUSCA = input.value;
+      const q = semAcento(BUSCA.trim());
+      if (q) {
+        const termos = q.split(/\s+/);
+        const achou = CD.CONDUTAS.filter((x) => { const alvo = semAcento([x.titulo, x.resumo, x.busca].join(' ')); return termos.every((t) => alvo.includes(t)); });
+        lista.innerHTML = achou.length ? `<div class="tiles">${achou.map(condTile).join('')}</div>` : `<p class="mut">Nada encontrado para “${esc(BUSCA)}”.</p>${IA_URL ? `<div class="tiles">${iaCard()}</div>` : ''}`;
+        return;
+      }
+      lista.innerHTML = Object.keys(CD.GRUPOS).map((g) => `<h2 class="grupo">${CD.GRUPOS[g]}</h2><div class="tiles">${CD.CONDUTAS.filter((x) => x.grupo === g).map(condTile).join('')}</div>`).join('') +
+        (IA_URL ? `<h2 class="grupo">Dúvida fora da lista</h2><div class="tiles">${iaCard()}</div>` : '') +
+        `<p class="small mut" style="margin-top:14px">Conteúdo próprio, escrito a partir de diretrizes publicadas (referência em cada tema). Adulto, sem gestação. Confira com o protocolo do serviço.</p>`;
+    };
+    input.addEventListener('input', desenha);
+    desenha();
+  };
+  function condutaDetalhe(app, c) {
+    const ver = VER[c.id] || [];
+    app.innerHTML = `<a class="back" href="#/condutas">‹ Condutas</a>
+      <section class="card conduta">
+        <p class="small mut grupo-tag">${CD.GRUPOS[c.grupo]}</p>
+        <h2>${c.titulo}</h2>
+        <p class="lede">${c.resumo}</p>
+        ${c.secoes.map(([t, itens]) => `<h3>${t}</h3><ul class="list">${itens.map((i) => `<li>${i}</li>`).join('')}</ul>`).join('')}
+      </section>
+      ${c.alarme && c.alarme.length ? st('perigo', ul(c.alarme), 'Sinais de alarme') : ''}
+      ${c.rx ? rx(c.rx, 'Prescrição exemplo · ajuste ao paciente') : ''}
+      ${ver.length ? `<section class="card"><h3>Ver também</h3><p class="ver">${ver.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</p></section>` : ''}
+      ${IA_URL ? `<div class="tiles" style="margin-bottom:12px">${iaCard()}</div>` : ''}
+      <p class="small mut ref"><b>Base:</b> ${esc(c.ref)}</p>`;
+  }
+
   SECOES.ajustes = (app) => {
     const tema = load('pcm.tema', 'auto');
     app.innerHTML = `<section class="card"><h2>Aparência</h2>${radios('tema', [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']], tema, 'Tema')}</section>

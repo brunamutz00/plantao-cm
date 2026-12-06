@@ -2,7 +2,7 @@
 // Rodar antes de publicar: node tools/build-sw.js
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const raiz = path.join(__dirname, '..');
-const files = ['./', 'index.html', 'calc.js', 'app.js', 'manifest.webmanifest',
+const files = ['./', 'index.html', 'calc.js', 'condutas.js', 'app.js', 'manifest.webmanifest',
   ...fs.readdirSync(path.join(raiz, 'fonts')).sort().map((f) => 'fonts/' + f),
   ...fs.readdirSync(path.join(raiz, 'icons')).sort().map((f) => 'icons/' + f)];
 const h = crypto.createHash('sha256');
