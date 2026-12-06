@@ -5,7 +5,7 @@
   const VERSAO = '1.1.0';
   const CD = window.Condutas;
   // Página de IA no claude.ai (usa a assinatura de quem abre; nada passa por este app)
-  const IA_URL = '';
+  const IA_URL = 'https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr';
 
   /* ================= utilidades ================= */
   const $ = (s, el = document) => el.querySelector(s);
@@ -1033,6 +1033,7 @@
       <section class="card"><p><button class="btn ghost" type="button" id="cfg-reset">Restaurar valores padrão</button></p><p class="small mut" id="cfg-msg"></p></section>
       <section class="card"><h2>Sobre</h2>
         <p>Ferramenta de apoio para plantão de enfermaria de clínica médica. Versão ${VERSAO}. Funciona sem internet depois da primeira abertura. Nada é enviado para servidor: paciente, ajustes e marcações ficam só neste aparelho.</p>
+        <p>A página <a href="${IA_URL}" target="_blank" rel="noopener">Plantão CM IA</a> é separada: abre no claude.ai com a sua conta e envia ao Claude o que você digitar ou fotografar. Não identifique o paciente. As condutas deste app são conteúdo próprio, escrito a partir de diretrizes publicadas; não reproduzem UpToDate nem outros materiais pagos.</p>
         ${st('atencao', 'Apoio à decisão para profissionais de saúde. Não substitui o julgamento clínico nem os protocolos da instituição. Confira doses, apresentações e diluições com a farmácia antes de prescrever.', 'Aviso')}
         <h3 style="margin-top:12px">Fontes</h3>
         <ul class="list small">

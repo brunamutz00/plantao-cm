@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plantão CM IA</title>
+<style>
+/* Plano: mesma prancheta do app Plantão CM. Uma coluna de conversa, compositor fixo embaixo,
+   chips de modo no topo, prescrição em bloco mono com botão Copiar. Cor só para estado e ação.
+   Claro/escuro segue data-theme do host; sem atributo, segue o sistema. Fontes do sistema. */
+:root{
+  --bg:#eef1f6;--card:#fff;--ink:#121826;--mut:#55607a;--line:#d6dce8;--soft:#e8edf6;
+  --acc:#1f4fbf;--on-acc:#fff;--bad:#b3261e;--bad-bg:#fbe5e3;--warn:#8a5a00;--warn-bg:#fdf1d8;
+  --f-b:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c111c;--card:#141b2a;--ink:#e6eaf3;--mut:#98a3bc;--line:#26314a;--soft:#1a2336;
+  --acc:#8cb0ff;--on-acc:#0b1730;--bad:#ff8b80;--bad-bg:#341614;--warn:#f2c35b;--warn-bg:#2e2410;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c111c;--card:#141b2a;--ink:#e6eaf3;--mut:#98a3bc;--line:#26314a;--soft:#1a2336;
+  --acc:#8cb0ff;--on-acc:#0b1730;--bad:#ff8b80;--bad-bg:#341614;--warn:#f2c35b;--warn-bg:#2e2410;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-b)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 14px}
+
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;min-height:52px}
+.bar h1{font-size:19px;font-weight:800;margin:0;letter-spacing:-.01em;white-space:nowrap}
+.bar h1 span{color:var(--acc)}
+.bar .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:700;font-size:14.5px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn:disabled{opacity:.5;cursor:default}
+.modos{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 10px}
+.modos button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;min-height:38px;font-weight:700;font-size:14px;cursor:pointer}
+.modos button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+
+main{padding:12px 0 210px}
+.aviso{background:var(--warn-bg);color:var(--ink);border-left:4px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.aviso b{color:var(--warn)}
+details.ctx{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+details.ctx summary{cursor:pointer;padding:10px 12px;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+details.ctx summary small{color:var(--mut);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:0 12px 12px}
+.grid label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut);font-weight:700}
+.grid .full{grid-column:1/-1}
+.grid input,.grid select,.grid textarea{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px;min-height:42px;font-size:16px;color:var(--ink);font-weight:400}
+.grid textarea{min-height:60px;resize:vertical}
+
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.sug button{border:1px dashed var(--line);background:transparent;border-radius:10px;padding:8px 11px;text-align:left;font-size:14px;cursor:pointer;color:var(--ink)}
+.vazio{color:var(--mut);font-size:14.5px;margin:6px 2px 8px}
+
+.msg{margin:0 0 12px;display:flex}
+.msg.eu{justify-content:flex-end}
+.msg .b{max-width:100%;border-radius:14px;padding:10px 13px;background:var(--card);border:1px solid var(--line)}
+.msg.eu .b{max-width:88%;background:var(--soft);white-space:pre-wrap}
+.msg.eu .fotos{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.msg.eu .fotos img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.b h3{font-size:16px;margin:12px 0 4px;font-weight:800}
+.b h3:first-child{margin-top:0}
+.b p{margin:0 0 8px}
+.b ul,.b ol{margin:0 0 8px;padding-left:1.2em}
+.b li{margin:3px 0}
+.b code{font-family:var(--f-m);font-size:.92em;background:var(--soft);padding:0 4px;border-radius:4px}
+.b .acoes{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.b .esp{color:var(--mut);font-style:italic}
+.b.erro{border-color:var(--bad);background:var(--bad-bg)}
+.rx{border:1px dashed var(--acc);border-radius:12px;margin:8px 0 10px;background:var(--bg)}
+.rx .h{display:flex;align-items:center;gap:8px;padding:6px 6px 0 12px;font:700 12px var(--f-m);text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.rx .h span{flex:1}
+.rx pre{margin:0;padding:8px 12px 12px;white-space:pre-wrap;word-break:break-word;font:500 14px/1.5 var(--f-m)}
+.sm{min-height:34px;padding:5px 10px;font-size:13.5px}
+
+.comp{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.prev{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.prev div{position:relative}
+.prev img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.prev button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:800;line-height:1;padding:0}
+.linha{display:flex;gap:8px;align-items:flex-end}
+.linha textarea{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px;max-height:40vh;resize:none;font-size:16px}
+.icone{width:46px;height:46px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.icone svg{width:22px;height:22px}
+.enviar{height:46px;flex:none}
+.opc{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:13px;color:var(--mut)}
+.opc label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.opc input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.opc .sp{flex:1}
+.indisp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;z-index:9}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <h1>Plantão CM <span>IA</span></h1>
+      <span class="sp"></span>
+      <button class="btn" id="novo" type="button">Novo caso</button>
+    </div>
+    <div class="modos" id="modos" role="group" aria-label="Tipo de pergunta"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="aviso"><b>Sem identificação.</b> Não digite nome, prontuário ou data de nascimento. Recorte a foto para mostrar só o traçado ou o exame. Apoio à decisão: confira doses e o protocolo do serviço.</p>
+
+  <details class="ctx" id="ctx">
+    <summary>Dados do paciente <small id="ctxres">opcional, melhora as doses</small></summary>
+    <div class="grid">
+      <label>Idade<input id="c-idade" inputmode="numeric" autocomplete="off" placeholder="anos"></label>
+      <label>Sexo<select id="c-sexo"><option value="">—</option><option>Feminino</option><option>Masculino</option></select></label>
+      <label>Peso<input id="c-peso" inputmode="decimal" autocomplete="off" placeholder="kg"></label>
+      <label>Creatinina<input id="c-cr" inputmode="decimal" autocomplete="off" placeholder="mg/dL"></label>
+      <label class="full">Alergias<input id="c-alergia" autocomplete="off" placeholder="ex.: dipirona, penicilina"></label>
+      <label class="full">Comorbidades e medicações em uso<textarea id="c-hist" placeholder="ex.: DM2, IC FE 30%, cirrose Child B; usa varfarina"></textarea></label>
+    </div>
+  </details>
+
+  <div id="inicio">
+    <p class="vazio" id="dica"></p>
+    <div class="sug" id="sug"></div>
+  </div>
+  <div id="thread" aria-live="polite"></div>
+  <div class="indisp" id="indisp" hidden></div>
+</main>
+
+<div class="comp" id="comp">
+  <div class="wrap">
+    <div class="prev" id="prev" hidden></div>
+    <div class="linha">
+      <button class="icone" id="foto" type="button" aria-label="Anexar foto" title="Anexar foto (ECG, raio X, exame)" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+      <input type="file" id="arquivo" accept="image/*" multiple hidden>
+      <textarea id="txt" rows="1" placeholder="Descreva o caso ou a dúvida…" aria-label="Pergunta"></textarea>
+      <button class="btn pri enviar" id="enviar" type="button">Enviar</button>
+    </div>
+    <div class="opc">
+      <label><input type="checkbox" id="fundo" checked>Análise aprofundada</label>
+      <span class="sp"></span>
+      <span id="estado"></span>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- modos ---------- */
+  const MODOS = {
+    conduta: {
+      nome: 'Conduta', dica: 'Descreva a intercorrência ou a dúvida. A resposta vem com passos, prescrição para copiar e sinais de alarme.',
+      ph: 'Ex.: 78 a, ICFEr, PA 82/50, FC 118, febre, sonolenta…',
+      sug: ['Hipotensão 80/50 em paciente com pneumonia em ceftriaxona, lactato 3,1. O que faço agora?', 'K 6,4 com creatinina 3,2, sem alteração no ECG. Conduta?', 'Paciente agitado às 3 h, 84 anos, sem acompanhante, retirou acesso. Como manejar?', 'Dor torácica em internado por ITU, ECG sem supra. Próximos passos?'],
+      foco: 'Pergunta de conduta clínica no plantão.'
+    },
+    ecg: {
+      nome: 'ECG', dica: 'Anexe a foto do ECG (12 derivações, de frente, sem reflexo) e diga a queixa. A leitura é sistemática e diz o grau de confiança.',
+      ph: 'Contexto: queixa, FC no monitor, ECG prévio…',
+      sug: ['Leia este ECG. Paciente com palpitação há 1 h.', 'Compare com o ECG anterior: há alteração isquêmica nova?'],
+      foco: 'Leitura de ECG. Sistematize: ritmo, FC, PR, QRS (duração e morfologia), QT/QTc estimado, eixo, onda P, segmento ST e onda T por parede, comparação com prévio se houver. Achados críticos primeiro. Diga a qualidade da imagem e o que não dá para avaliar.'
+    },
+    rx: {
+      nome: 'Raio X', dica: 'Anexe a foto do raio X (inteiro, sem reflexo) e diga a pergunta. A leitura segue técnica, ABCDE e dispositivos.',
+      ph: 'Contexto: queixa, dispositivo recém-passado…',
+      sug: ['O cateter venoso central está bem posicionado?', 'Dispneia nova e febre: o que você vê neste raio X?'],
+      foco: 'Leitura de raio X de tórax. Sistematize: identificação da incidência (PA/AP, no leito), técnica (rotação, inspiração, penetração), dispositivos e posição, via aérea, mediastino e coração, pulmões e pleura, diafragma, ossos e partes moles. Achados críticos primeiro (pneumotórax, dispositivo mal posicionado, pneumoperitônio). Diga a qualidade e o que não dá para afirmar.'
+    },
+    exame: {
+      nome: 'Gaso e exames', dica: 'Cole os valores ou anexe a foto do laudo. Gasometria, eletrólitos, hemograma, função renal e hepática.',
+      ph: 'Ex.: pH 7,21 pCO₂ 28 HCO₃ 11 Na 136 Cl 104 alb 2,8…',
+      sug: ['Interprete esta gasometria e diga o que fazer.', 'Na 118, assintomática, osm urinária 450. Como corrigir com segurança?'],
+      foco: 'Interpretação de gasometria e exames laboratoriais. Gasometria passo a passo: distúrbio primário, compensação esperada (fórmulas), ânion gap corrigido pela albumina, delta-delta, causas prováveis. Mostre as contas.'
+    },
+    prescricao: {
+      nome: 'Prescrição', dica: 'Peça uma prescrição: antibiótico, insulina, analgesia, ajuste renal, diluição, conversão.',
+      ph: 'Ex.: pielonefrite, ClCr 25, alérgica a penicilina…',
+      sug: ['Antibiótico para PAC em enfermaria, ClCr 28, alergia a penicilina.', 'Esquema basal-bolus para 92 kg, glicemias 250–300, usando prednisona 40 mg.', 'Converter morfina EV 4 mg 4/4 h para oxicodona VO.'],
+      foco: 'Pedido de prescrição. Dê dose, via, frequência, diluição e tempo de infusão quando EV, ajuste renal e hepático, interações relevantes.'
+    }
+  };
+  let modo = 'conduta';
+
+  const INSTRUCOES = `Você é um apoio à decisão clínica para médico(a) plantonista de enfermaria de clínica médica num hospital no Brasil. Pacientes adultos internados.
+Regras:
+- Português do Brasil, direto, para ler no celular à beira do leito. Sem preâmbulo.
+- Estruture com estes títulos (use ## antes de cada um), pulando os que não se aplicam:
+  ## Agora — o que fazer primeiro, em passos numerados, prioridade de risco de vida antes.
+  ## Prescrição — dentro de UM bloco de código (três crases), uma linha por item no formato de prescrição brasileira: fármaco, dose, apresentação/diluição quando EV, via, frequência ou velocidade. Use apresentações comuns no Brasil.
+  ## Checar e monitorar — exames, metas, reavaliação.
+  ## Sinais de alarme — quando escalar (UTI, especialista, código).
+  ## Base — diretrizes ou estudos citados por nome e ano. Nunca invente referência; se não tiver certeza, diga.
+- Ajuste doses a idade, peso, função renal e hepática, alergias e interações. Se faltar um dado que muda a dose, dê a dose condicional ou pergunte em uma linha ao final.
+- Você não tem acesso à internet, ao UpToDate nem a outras bases pagas: baseie-se em diretrizes publicadas que conhece e diga quando algo depende do protocolo local ou da CCIH.
+- Imagens (ECG, raio X, laudos): descreva de forma sistemática, diga a qualidade da imagem e o grau de confiança, destaque primeiro os achados críticos. É uma leitura de apoio, não laudo.
+- Se aparecer nome, prontuário ou outro identificador do paciente, não o repita.
+- Seja honesto sobre incerteza. Você não substitui a avaliação presencial.`;
+
+  /* ---------- estado ---------- */
+  let sample = null, podeImagem = false, ocupado = false, controle = null;
+  let historico = [];            // [{role, content}] só texto
+  let fotos = [];                // [{blob, url}] da mensagem em edição
+
+  /* ---------- tela ---------- */
+  function desenhaModos() {
+    $('#modos').innerHTML = Object.entries(MODOS).map(([k, m]) => `<button type="button" data-modo="${k}" aria-pressed="${k === modo}">${m.nome}</button>`).join('');
+    const m = MODOS[modo];
+    $('#dica').textContent = m.dica;
+    $('#txt').placeholder = m.ph;
+    $('#sug').innerHTML = m.sug.map((s) => `<button type="button" data-sug>${esc(s)}</button>`).join('');
+  }
+  $('#modos').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-modo]'); if (!b) return;
+    modo = b.dataset.modo; desenhaModos();
+    if ((modo === 'ecg' || modo === 'rx') && podeImagem && !fotos.length) toast('Anexe a foto pelo botão da câmera');
+  });
+  $('#sug').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sug]'); if (!b) return;
+    $('#txt').value = b.textContent; ajustaAltura(); $('#txt').focus();
+  });
+
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 1800);
+  }
+  const txt = $('#txt');
+  function ajustaAltura() { txt.style.height = 'auto'; txt.style.height = Math.min(txt.scrollHeight, window.innerHeight * 0.4) + 'px'; }
+  txt.addEventListener('input', ajustaAltura);
+
+  /* ---------- contexto do paciente ---------- */
+  const CTX = [['c-idade', 'Idade', ' anos'], ['c-sexo', 'Sexo', ''], ['c-peso', 'Peso', ' kg'], ['c-cr', 'Creatinina', ' mg/dL'], ['c-alergia', 'Alergias', ''], ['c-hist', 'Comorbidades e medicações', '']];
+  function contexto() {
+    const p = CTX.map(([id, nome, u]) => { const v = $('#' + id).value.trim(); return v ? `${nome}: ${v}${u}` : ''; }).filter(Boolean);
+    return p.join('; ');
+  }
+  $('#ctx').addEventListener('input', () => {
+    const p = ['c-idade', 'c-sexo', 'c-peso'].map((id) => $('#' + id).value.trim()).filter(Boolean);
+    $('#ctxres').textContent = p.length ? p.join(' · ') : 'opcional, melhora as doses';
+  });
+
+  /* ---------- fotos ---------- */
+  async function reduz(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return await new Promise((r) => c.toBlob((b) => r(b || file), 'image/jpeg', 0.86));
+    } catch (e) { return file; }
+  }
+  function desenhaPrev() {
+    const p = $('#prev');
+    p.hidden = !fotos.length;
+    p.innerHTML = fotos.map((f, i) => `<div><img src="${f.url}" alt="Foto ${i + 1}"><button type="button" data-tira="${i}" aria-label="Remover foto ${i + 1}">×</button></div>`).join('');
+  }
+  $('#foto').addEventListener('click', () => $('#arquivo').click());
+  $('#arquivo').addEventListener('change', async (e) => {
+    const lista = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+    for (const f of lista) {
+      if (fotos.length >= 3) { toast('Até 3 fotos por mensagem'); break; }
+      const blob = await reduz(f);
+      fotos.push({ blob, url: URL.createObjectURL(blob) });
+    }
+    e.target.value = '';
+    desenhaPrev();
+  });
+  $('#prev').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tira]'); if (!b) return;
+    const [f] = fotos.splice(Number(b.dataset.tira), 1); URL.revokeObjectURL(f.url); desenhaPrev();
+  });
+
+  /* ---------- markdown simples, sempre escapado ---------- */
+  function inline(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>'); }
+  function rxBloco(t) { return `<div class="rx"><div class="h"><span>Prescrição · confira antes de usar</span><button class="btn sm" type="button" data-copia>Copiar</button></div><pre>${esc(t.replace(/\n+$/, ''))}</pre></div>`; }
+  function md(src) {
+    const L = src.replace(/\r/g, '').split('\n'); const out = []; let lista = null, i = 0;
+    const fecha = () => { if (lista) { out.push(`</${lista}>`); lista = null; } };
+    while (i < L.length) {
+      const l = L[i]; let m;
+      if (/^\s*```/.test(l)) { fecha(); const buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++; out.push(rxBloco(buf.join('\n'))); continue; }
+      if ((m = l.match(/^\s*#{1,4}\s+(.*)/))) { fecha(); out.push(`<h3>${inline(m[1])}</h3>`); }
+      else if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { if (lista !== 'ul') { fecha(); out.push('<ul>'); lista = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); }
+      else if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (lista !== 'ol') { fecha(); out.push('<ol>'); lista = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); }
+      else if (!l.trim()) fecha();
+      else { fecha(); out.push(`<p>${inline(l)}</p>`); }
+      i++;
+    }
+    fecha(); return out.join('');
+  }
+
+  /* ---------- conversa ---------- */
+  function bolhaEu(texto, urls) {
+    const d = document.createElement('div'); d.className = 'msg eu';
+    const b = document.createElement('div'); b.className = 'b'; b.textContent = texto || '(foto)';
+    if (urls.length) { const f = document.createElement('div'); f.className = 'fotos'; f.innerHTML = urls.map((u) => `<img src="${u}" alt="Foto enviada">`).join(''); b.appendChild(f); }
+    d.appendChild(b); $('#thread').appendChild(d);
+  }
+  function bolhaIA() {
+    const d = document.createElement('div'); d.className = 'msg ia';
+    d.innerHTML = '<div class="b"><p class="esp">Pensando…</p></div>';
+    $('#thread').appendChild(d); return d.firstChild;
+  }
+  function acoes(b, texto) {
+    const a = document.createElement('div'); a.className = 'acoes';
+    a.innerHTML = '<button class="btn sm" type="button" data-tudo>Copiar resposta</button>';
+    a.querySelector('[data-tudo]').addEventListener('click', () => copiar(texto));
+    b.appendChild(a);
+  }
+  async function copiar(t) {
+    try { await navigator.clipboard.writeText(t); toast('Copiado'); } catch (e) { toast('Não foi possível copiar'); }
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copia]');
+    if (b) copiar(b.closest('.rx').querySelector('pre').textContent);
+  });
+
+  function estado(t) { $('#estado').textContent = t || ''; }
+  function setOcupado(v) {
+    ocupado = v;
+    $('#enviar').textContent = v ? 'Parar' : 'Enviar';
+    $('#enviar').classList.toggle('pri', !v);
+    estado(v ? 'respondendo…' : '');
+  }
+
+  async function enviar() {
+    if (ocupado) { if (controle) controle.abort(); return; }
+    if (!sample) return;
+    const texto = txt.value.trim();
+    if (!texto && !fotos.length) { txt.focus(); return; }
+    const m = MODOS[modo];
+    const enviadas = fotos.slice();
+    fotos = []; desenhaPrev();
+    txt.value = ''; ajustaAltura();
+    $('#inicio').hidden = true;
+    bolhaEu(texto, enviadas.map((f) => f.url));
+
+    const ctx = contexto();
+    let conteudo = `[Tipo: ${m.nome}. ${m.foco}]\n`;
+    if (ctx) conteudo += `[Paciente: ${ctx}]\n`;
+    if (enviadas.length) conteudo += `[${enviadas.length} foto(s) anexada(s) nesta mensagem]\n`;
+    conteudo += texto || 'Analise a(s) imagem(ns).';
+    const minha = { role: 'user', content: conteudo };
+    const msgs = historico.slice(-12).concat([minha]);
+    // histórico em pares: msgs[0] é sempre do usuário; as instruções vão nele (o Claude aqui não tem memória)
+    msgs[0] = { role: 'user', content: INSTRUCOES + '\n\n' + msgs[0].content };
+
+    const b = bolhaIA();
+    b.scrollIntoView({ block: 'nearest' });
+    setOcupado(true);
+    controle = new AbortController();
+    let ultimo = '';
+    try {
+      const opts = {
+        signal: controle.signal, cache: false,
+        modelTier: $('#fundo').checked || enviadas.length ? 'complex' : 'default',
+        onText: ({ text }) => { if (text) { ultimo = text; b.innerHTML = md(text); } }
+      };
+      if (enviadas.length) opts.images = enviadas.map((f) => f.blob);
+      const r = await sample(msgs, opts);
+      ultimo = r.text || ultimo;
+      b.innerHTML = md(ultimo) + (r.truncated ? '<p class="esp">Resposta cortada por tamanho. Peça “continue”.</p>' : '');
+      acoes(b, ultimo);
+      historico.push(minha, { role: 'assistant', content: ultimo });
+    } catch (e) {
+      const code = e && e.code;
+      if (e && e.name === 'AbortError' || (controle && controle.signal.aborted)) {
+        const parcial = (e && e.text) || ultimo;
+        b.innerHTML = (parcial ? md(parcial) : '') + '<p class="esp">Interrompido.</p>';
+        if (parcial) historico.push(minha, { role: 'assistant', content: parcial + '\n[interrompido]' });
+      } else if (code === 'not_granted') {
+        b.classList.add('erro'); b.textContent = 'Sem permissão para usar o Claude nesta página.';
+        indisponivel('Esta página precisa de permissão para perguntar ao Claude. Recarregue e aceite o pedido de permissão ao enviar.');
+      } else if (code === 'rate_limited') {
+        b.classList.add('erro'); b.textContent = 'Limite de uso atingido no momento. Espere alguns minutos e tente de novo.';
+        enviadas.length && toast('As fotos precisam ser anexadas de novo');
+        txt.value = texto; ajustaAltura();
+      } else {
+        b.classList.add('erro'); b.textContent = 'Não foi possível obter resposta' + (e && e.message ? ': ' + e.message : '.');
+        txt.value = texto; ajustaAltura();
+      }
+    } finally {
+      setOcupado(false); controle = null;
+    }
+  }
+  $('#enviar').addEventListener('click', enviar);
+  txt.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enviar(); } });
+
+  $('#novo').addEventListener('click', () => {
+    if (controle) controle.abort();
+    historico = []; $('#thread').innerHTML = ''; $('#inicio').hidden = false;
+    fotos.forEach((f) => URL.revokeObjectURL(f.url)); fotos = []; desenhaPrev();
+    CTX.forEach(([id]) => { $('#' + id).value = ''; }); $('#ctxres').textContent = 'opcional, melhora as doses';
+    txt.value = ''; ajustaAltura(); window.scrollTo(0, 0);
+  });
+
+  function indisponivel(msg) {
+    $('#comp').hidden = true;
+    const d = $('#indisp'); d.hidden = false; d.textContent = msg;
+  }
+
+  /* ---------- início ---------- */
+  desenhaModos();
+  $('#enviar').disabled = true;
+  estado('conectando…');
+  (async () => {
+    try { sample = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sample = null; }
+    if (!sample) { estado(''); indisponivel('Abra esta página no claude.ai, com a sua conta, para perguntar ao Claude.'); return; }
+    try { const lim = await sample.limits(); podeImagem = !!(lim && lim.images); } catch (e) { podeImagem = false; }
+    $('#foto').hidden = !podeImagem;
+    $('#enviar').disabled = false;
+    estado('');
+  })();
+})();
+</script>
+</body>
+</html>

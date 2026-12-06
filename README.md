@@ -10,7 +10,9 @@ Ferramenta de bolso para plantão de enfermaria de clínica médica, como aplica
 - **Escores**: função renal (CKD-EPI 2021, Cockcroft-Gault), correções, NEWS2, qSOFA, CURB-65, Wells (TEP e TVP), Pádua, CHA₂DS₂-VA, HAS-BLED, Child-Pugh, MELD-Na, Glasgow, corticoides e opioides.
 - **Ajustes**: apresentações da farmácia e limites de segurança editáveis.
 
-Funciona sem internet depois da primeira abertura. Dados do paciente (só peso, idade, sexo, altura e creatinina, sem nome), ajustes e marcações ficam no aparelho (localStorage). Nada é enviado para servidor.
+**IA**: [Plantão CM IA](https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr), página no claude.ai que usa a conta de quem abre (sem chave de API). Conduta em texto, leitura de foto de ECG, raio X e laudos, prescrição para copiar. O código está em `ia/index.html`. Não identifique o paciente.
+
+Funciona sem internet depois da primeira abertura. Dados do paciente (só peso, idade, sexo, altura e creatinina, sem nome), ajustes e marcações ficam no aparelho (localStorage). Nada é enviado para servidor (exceto o que você mandar, por conta própria, na página de IA).
 
 ## Estrutura
 
