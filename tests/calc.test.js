@@ -1,0 +1,187 @@
+// Testes do núcleo de cálculo. Rodar: node tests/calc.test.js
+const assert = require('assert');
+const C = require('../calc.js');
+
+let n = 0, falhas = 0;
+function t(nome, fn) {
+  n++;
+  try { fn(); } catch (e) { falhas++; console.error('✗', nome, '\n  ', e.message); }
+}
+const perto = (a, b, tol = 0.5, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ''} esperado ${b} ± ${tol}, obtido ${a}`);
+
+/* Função renal */
+t('Cockcroft-Gault homem 60a 70kg Cr 1', () => perto(C.cockcroftGault(60, 70, 1, 'M'), 77.8, 0.1));
+t('Cockcroft-Gault mulher aplica 0,85', () => perto(C.cockcroftGault(60, 70, 1, 'F'), 66.1, 0.1));
+t('CKD-EPI 2021 homem 50a Cr 1,0 ≈ 92', () => perto(C.ckdEpi2021(1.0, 50, 'M'), 91.7, 0.5));
+t('CKD-EPI 2021 mulher 50a Cr 0,7 ≈ 104', () => perto(C.ckdEpi2021(0.7, 50, 'F'), 105.8, 1));
+
+/* Correções */
+t('Cálcio corrigido', () => perto(C.calcioCorrigido(7.6, 2.0), 9.2, 0.01));
+t('Na corrigido pela glicose (Katz)', () => perto(C.sodioCorrigidoGlicose(130, 600).katz, 138, 0.01));
+t('Osmolaridade', () => perto(C.osmolaridade(140, 90, 30), 290, 0.01));
+t('Peso ideal homem 175 cm', () => perto(C.pesoIdeal(175, 'M'), 70.6, 0.1));
+
+/* Potássio */
+t('KCl 19,1% 25,6 mEq em 500 mL / 4 h periférico = ok', () => {
+  const r = C.infusaoK({ mEq: 25.6, diluenteMl: 500, horas: 4, acesso: 'periferico' });
+  perto(r.mlKcl, 10, 0.01); perto(r.conc, 50.2, 0.2); perto(r.vel, 6.4, 0.01);
+  assert.strictEqual(r.nivel, 'ok');
+});
+t('KCl 38,4 mEq em 500 mL periférico (75 mEq/L) = atenção', () => {
+  assert.strictEqual(C.infusaoK({ mEq: 38.4, diluenteMl: 500, horas: 6, acesso: 'periferico' }).nivel, 'atencao');
+});
+t('KCl 40 mEq em 100 mL / 1 h periférico = perigo', () => {
+  const r = C.infusaoK({ mEq: 40, diluenteMl: 100, horas: 1, acesso: 'periferico' });
+  assert.strictEqual(r.nivel, 'perigo');
+});
+t('KCl 20 mEq em 1000 mL / 4 h periférico = ok', () => {
+  assert.strictEqual(C.infusaoK({ mEq: 20, diluenteMl: 1000, horas: 4, acesso: 'periferico' }).nivel, 'ok');
+});
+t('KCl central 20 mEq/h = atenção, 30 mEq/h = perigo', () => {
+  assert.strictEqual(C.infusaoK({ mEq: 40, diluenteMl: 250, horas: 2, acesso: 'central' }).nivel, 'atencao');
+  assert.strictEqual(C.infusaoK({ mEq: 60, diluenteMl: 250, horas: 2, acesso: 'central' }).nivel, 'perigo');
+});
+t('Faixas de K', () => {
+  assert.strictEqual(C.sugestaoK(3.2).grau, 'leve');
+  assert.strictEqual(C.sugestaoK(2.7).grau, 'moderada');
+  assert.strictEqual(C.sugestaoK(2.3).grau, 'grave');
+  assert.strictEqual(C.sugestaoK(4).mEq, 0);
+});
+
+/* Magnésio e fósforo */
+t('MgSO₄ 50%: 2 g = 4 mL', () => perto(C.infusaoMg(2).ml, 4, 0.001));
+t('MgSO₄ 10%: 2 g = 20 mL', () => perto(C.infusaoMg(2, C.DEFAULTS.mgso4_10).ml, 20, 0.001));
+t('Mg 1,0 = grave', () => assert.strictEqual(C.sugestaoMg(1.0).grau, 'grave'));
+t('Fósforo 0,8 mg/dL 70 kg', () => {
+  const r = C.sugestaoFosforo(0.8, 70);
+  assert.strictEqual(r.grau, 'grave'); perto(r.mmol[0], 11.2, 0.1); perto(r.mmol[1], 22.4, 0.1);
+  assert.strictEqual(C.sugestaoFosforo(1.5, 70).grau, 'moderada');
+});
+t('Gluconato de Ca 20 mL = 186 mg Ca elementar', () => perto(C.calcioSintomatico().mgElem, 186, 0.1));
+
+/* Sódio */
+t('Adrogué: Na 110, homem 50a 70 kg, NaCl 3% ≈ +9,4/L', () => {
+  perto(C.adrogue({ na: 110, peso: 70, sexo: 'M', idade: 50, solucao: 'nacl3' }).dPorL, 9.37, 0.02);
+});
+t('Hiponatremia: alto risco limita a 8', () => {
+  const r = C.planoHiponatremia({ na: 110, peso: 70, sexo: 'M', idade: 50, solucao: 'nacl3', alvo24h: 12, altoRisco: true });
+  assert.strictEqual(r.alvo, 8); perto(r.litros, 0.854, 0.01); perto(r.mlh, 35.6, 0.3);
+});
+t('Hiponatremia: SG 5% não eleva', () => {
+  const r = C.planoHiponatremia({ na: 120, peso: 70, sexo: 'M', idade: 50, solucao: 'sg5', alvo24h: 6, altoRisco: false });
+  assert.strictEqual(r.litros, null);
+});
+t('Receita NaCl 3% caseiro ≈ 3 g/100 mL', () => {
+  const r = C.bolusSalina3().receita1000; perto((r.sf09 * 0.009 + r.nacl20 * 0.2) / 10, 3, 0.01);
+});
+t('Hipernatremia: Na 160 homem 70 kg 50a SG5%', () => {
+  const r = C.planoHipernatremia({ na: 160, peso: 70, sexo: 'M', idade: 50 });
+  perto(r.deficitAgua, 6, 0.01); perto(r.dPorL, -3.72, 0.01); perto(r.litros, 2.69, 0.02);
+});
+
+/* Gasometria */
+t('Acidose metabólica AG alto compensada (CAD)', () => {
+  const g = C.gasometria({ ph: 7.25, pco2: 26, hco3: 12, na: 140, cl: 104, alb: 4 });
+  assert.strictEqual(g.primario, 'acidose metabólica');
+  assert.ok(g.comp.conclusao.includes('adequada'));
+  perto(g.ag, 24, 0.01); assert.ok(g.agAlto); perto(g.deltaDelta, 1, 0.01);
+  assert.ok(g.resumo.startsWith('acidose metabólica de AG elevado'));
+});
+t('AG corrigido pela albumina', () => {
+  const g = C.gasometria({ ph: 7.3, pco2: 30, hco3: 16, na: 140, cl: 112, alb: 2 });
+  perto(g.ag, 12, 0.01); perto(g.agc, 17, 0.01); assert.ok(g.agAlto);
+});
+t('Acidose metabólica com acidose respiratória associada', () => {
+  const g = C.gasometria({ ph: 7.1, pco2: 40, hco3: 12, na: 140, cl: 110 });
+  assert.ok(g.disturbios.includes('acidose respiratória associada'));
+});
+t('Acidose hiperclorêmica (AG normal)', () => {
+  const g = C.gasometria({ ph: 7.3, pco2: 31, hco3: 15, na: 138, cl: 113, alb: 4 });
+  assert.strictEqual(g.agAlto, false); assert.strictEqual(g.resumo, 'acidose metabólica de AG normal');
+});
+t('Delta-delta > 2: alcalose metabólica associada', () => {
+  const g = C.gasometria({ ph: 7.38, pco2: 34, hco3: 20, na: 140, cl: 90, alb: 4 });
+  assert.ok(g.deltaDelta > 2); assert.ok(g.disturbios.includes('alcalose metabólica associada'));
+});
+t('Acidose respiratória aguda', () => {
+  const g = C.gasometria({ ph: 7.24, pco2: 60, hco3: 26 });
+  assert.strictEqual(g.primario, 'acidose respiratória'); perto(g.comp.aguda, 26, 0.01);
+  assert.ok(g.comp.conclusao.includes('aguda'));
+});
+t('Acidose respiratória crônica (DPOC)', () => {
+  const g = C.gasometria({ ph: 7.36, pco2: 60, hco3: 31, cronica: true });
+  // pH 7,36 normal: classificado como alteração com pH normal
+  assert.ok(g.primario.includes('misto') || g.primario.includes('pH normal'));
+});
+t('Alcalose metabólica compensada', () => {
+  const g = C.gasometria({ ph: 7.5, pco2: 48, hco3: 36 });
+  assert.strictEqual(g.primario, 'alcalose metabólica'); assert.ok(g.comp.conclusao.includes('adequada'));
+});
+t('Oxigenação: P/F e gradiente A-a em ar ambiente', () => {
+  const g = C.gasometria({ ph: 7.45, pco2: 32, hco3: 22, po2: 60, fio2: 21, idade: 40 });
+  perto(g.pf, 285.7, 0.1); perto(g.gradAa, 149.7 - 40 - 60, 0.2); // PAO2 = 0,21×713 − 40
+});
+t('Gap osmolar', () => {
+  const g = C.gasometria({ ph: 7.2, pco2: 25, hco3: 10, na: 140, cl: 100, glic: 90, ureia: 30, osmMedida: 320 });
+  perto(g.osmGap, 30, 0.01);
+});
+
+/* ECG */
+t('QTc Bazett FC 60 = QT', () => perto(C.qtc(400, 60).bazett, 400, 0.01));
+t('QTc Bazett FC 100', () => perto(C.qtc(400, 100).bazett, 516.4, 0.2));
+t('QTc Fridericia FC 100', () => perto(C.qtc(400, 100).fridericia, 474.4, 0.2));
+t('QTc Framingham FC 100', () => perto(C.qtc(400, 100).framingham, 461.6, 0.1));
+t('Classifica QTc', () => {
+  assert.strictEqual(C.classificaQTc(510, 'M').nivel, 'perigo');
+  assert.strictEqual(C.classificaQTc(455, 'M').nivel, 'atencao');
+  assert.strictEqual(C.classificaQTc(455, 'F').nivel, 'ok');
+});
+t('Eixo', () => {
+  assert.ok(C.eixo(1, 1, 1).faixa.startsWith('normal'));
+  assert.ok(C.eixo(1, -1, 1).faixa.startsWith('normal'));
+  assert.ok(C.eixo(1, -1, -1).faixa.startsWith('desvio para a esquerda'));
+  assert.ok(C.eixo(-1, 1, 1).faixa.startsWith('desvio para a direita'));
+  assert.ok(C.eixo(-1, -1, -1).faixa.startsWith('eixo extremo'));
+});
+t('FC por RR 800 ms = 75', () => perto(C.fcPorRR(800), 75, 0.01));
+
+/* Escores */
+t('NEWS2 normal = 0', () => assert.strictEqual(C.news2({ fr: 16, spo2: 97, o2: false, pas: 120, fc: 80, alerta: true, temp: 37 }).total, 0));
+t('NEWS2 grave', () => {
+  const r = C.news2({ fr: 26, spo2: 90, o2: true, pas: 88, fc: 135, alerta: false, temp: 39.5 });
+  assert.strictEqual(r.total, 3 + 3 + 2 + 3 + 3 + 3 + 2); assert.strictEqual(r.nivel, 'perigo');
+});
+t('NEWS2 escala 2: SpO₂ 90% em O₂ = 0', () => {
+  const r = C.news2({ fr: 16, spo2: 90, o2: true, escala2: true, pas: 120, fc: 80, alerta: true, temp: 37 });
+  assert.strictEqual(r.total, 2);
+});
+t('qSOFA 2', () => assert.strictEqual(C.qsofa({ fr: 24, pas: 95, mental: false }).total, 2));
+t('CURB-65', () => assert.strictEqual(C.curb65({ confusao: true, ureia: 50, fr: 32, pas: 85, pad: 50, idade: 70 }).total, 5));
+t('Wells TEP', () => assert.strictEqual(C.wellsTEP({ tvp: true, altMenos: true, fc100: true }).total, 7.5));
+t('Wells TVP com diagnóstico alternativo', () => assert.strictEqual(C.wellsTVP({ cancer: true, edemaMembro: true, altTao: true }).total, 0));
+t('CHA₂DS₂-VA / VASc', () => {
+  const r = C.cha2ds2va({ ic: true, has: true, idade: 76, dm: false, avc: false, vasc: false, sexo: 'F' });
+  assert.strictEqual(r.va, 4); assert.strictEqual(r.vasc, 5);
+});
+t('HAS-BLED', () => assert.strictEqual(C.hasbled({ has: true, idoso: true, drogas: true }).total, 3));
+t('Child-Pugh B', () => {
+  const r = C.childPugh({ bili: 2.5, alb: 3.0, inr: 1.5, ascite: 2, encef: 1 });
+  assert.strictEqual(r.total, 8); assert.strictEqual(r.classe, 'B');
+});
+t('MELD mínimo = 6', () => assert.strictEqual(C.meldNa({ cr: 1, bili: 1, inr: 1, na: 140 }).meld, 6));
+t('MELD-Na exemplo', () => {
+  const r = C.meldNa({ cr: 2, bili: 3, inr: 1.5, na: 130 });
+  assert.strictEqual(r.meld, 22); assert.strictEqual(r.meldNa, 26);
+});
+t('Glasgow 15', () => assert.strictEqual(C.glasgow(4, 5, 6).total, 15));
+
+/* Conversões */
+t('Prednisona 40 = dexametasona 6', () => perto(C.converteCorticoide(40, 'prednisona', 'dexametasona'), 6, 0.001));
+t('Hidrocortisona 200 = metilprednisolona 40', () => perto(C.converteCorticoide(200, 'hidrocortisona', 'metilprednisolona'), 40, 0.001));
+t('Morfina EV 10 mg/dia → oxicodona VO 20 mg bruto', () => {
+  const r = C.converteOpioide(10, 'morfinaEV', 'oxicodonaVO', 0.3);
+  perto(r.mme, 30, 0.001); perto(r.bruto, 20, 0.001); perto(r.ajustado, 14, 0.001);
+});
+
+console.log(`${n - falhas}/${n} testes passaram`);
+if (falhas) process.exit(1);
