@@ -247,6 +247,18 @@ t('Doenças: ids únicos e campos obrigatórios', () => {
     if (!d.secoes.length || d.secoes.some(([t2, it]) => !t2 || !it.length)) throw new Error('seção vazia em ' + d.id);
   }
 });
+const DOS = require('../doses.js');
+t('Doses: campos obrigatórios e faixas renais preenchidas', () => {
+  const nomes = new Set();
+  for (const m of DOS.MEDS) {
+    if (nomes.has(m.nome)) throw new Error('medicamento repetido: ' + m.nome); nomes.add(m.nome);
+    for (const k of ['nome', 'classe', 'dose']) if (!m[k]) throw new Error(k + ' vazio em ' + m.nome);
+    if (!m.renal || !m.renal.length) throw new Error('sem orientação renal: ' + m.nome);
+    for (const par of m.renal) if (par.length !== 2 || !par[0] || !par[1]) throw new Error('faixa renal inválida em ' + m.nome);
+    if (m.ev && (!m.ev.diluente || !m.ev.tempo)) throw new Error('diluição incompleta em ' + m.nome);
+  }
+});
+
 const ROT = require('../rotinas.js');
 t('Rotinas: admissão, visita e alta com grupos preenchidos', () => {
   const ids = ROT.ROTINAS.map((r) => r.id);

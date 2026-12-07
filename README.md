@@ -8,6 +8,7 @@ Ferramenta de bolso para plantão de enfermaria de clínica médica, como aplica
 - **Gasometria** passo a passo: distúrbio primário, compensação, ânion gap corrigido, delta-delta, P/F, gradiente A-a, gap osmolar e texto pronto para a evolução.
 - **ECG**: frequência, QTc (Bazett, Fridericia, Framingham, Hodges; correção para QRS largo), eixo, roteiro de leitura e achados graves.
 - **Raio X de tórax**: roteiro ABCDE, posição de dispositivos, sinal da silhueta e padrões.
+- **Doses e diluições**: ajuste renal por faixa de clearance e preparo dos EV mais usados (45 fármacos), com busca.
 - **Cálculos**: drogas em bomba (13 fármacos, diluição editável, µg/kg/min ↔ mL/h), função renal (CKD-EPI 2021, Cockcroft-Gault), correções, NEWS2, qSOFA, CURB-65, Wells (TEP e TVP), Pádua, CHA₂DS₂-VA, HAS-BLED, Child-Pugh, MELD-Na, Glasgow, corticoides e opioides.
 - **Ajustes**: apresentações da farmácia e limites de segurança editáveis.
 
@@ -18,7 +19,7 @@ Funciona sem internet depois da primeira abertura. Os dados do paciente ficam nu
 ## Estrutura
 
 - `calc.js`: todas as fórmulas, sem dependência da tela.
-- `condutas.js`, `doencas.js`, `rotinas.js`, `infusoes.js`: conteúdo (um objeto por tema), sem lógica de tela.
+- `condutas.js`, `doencas.js`, `rotinas.js`, `infusoes.js`, `doses.js`: conteúdo (um objeto por tema), sem lógica de tela.
 - `app.js`: telas.
 - `tests/calc.test.js`: casos conhecidos para cada fórmula. Rodar com `node tests/calc.test.js`.
 - `tools/build-sw.js`: gera o `sw.js` (cache offline). Rodar antes de publicar uma versão nova.

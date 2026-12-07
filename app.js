@@ -7,6 +7,7 @@
   const DO = window.Doencas;
   const INF = window.Infusoes;
   const RT = window.Rotinas;
+  const DS = window.Doses;
   // Página de IA no claude.ai (usa a assinatura de quem abre; nada passa por este app)
   const IA_URL = 'https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr';
 
@@ -157,7 +158,7 @@
   function rota() {
     const h = (location.hash || '#/condutas').slice(2).split('/');
     const sec = SECOES[h[0]] ? h[0] : 'condutas';
-    const aba = EXAMES.some(([k]) => k === sec) ? 'exames' : sec;
+    const aba = EXAMES.some(([k]) => k === sec) ? 'exames' : sec === 'doses' ? 'escores' : sec;
     $$('.nav a').forEach((a) => { if (a.dataset.sec === aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const chip = $('#pacbtn'); if (chip) chip.setAttribute('aria-current', sec === 'paciente' ? 'page' : 'false');
     // cada tela ganha um contêiner novo: os ouvintes da tela anterior morrem com ela
@@ -779,6 +780,7 @@
   const ESC = {};
   const ESC_LISTA = [
     ['bomba', 'Drogas em bomba', 'µg/kg/min ↔ mL/h, com a diluição do serviço', 'Infusões e doses'],
+    ['doses', 'Doses e diluições', 'Ajuste renal e como diluir os EV mais usados', 'Infusões e doses', '#/doses'],
     ['renal', 'Função renal', 'CKD-EPI 2021 e Cockcroft-Gault', 'Infusões e doses'],
     ['correcoes', 'Correções', 'Ca, Na pela glicose, osmolaridade, peso ideal', 'Infusões e doses'],
     ['news2', 'NEWS2', 'Deterioração clínica na enfermaria', 'Escores'],
@@ -805,7 +807,7 @@
     }
     const grupos = [];
     ESC_LISTA.forEach((e) => { const g = e[3] || 'Escores'; if (!grupos.includes(g)) grupos.push(g); });
-    app.innerHTML = grupos.map((g) => `<h2 class="grupo">${g}</h2><div class="tiles">${ESC_LISTA.filter((e) => (e[3] || 'Escores') === g).map(([k, t, d]) => `<a class="tile" href="#/escores/${k}"><b>${t}</b><small>${d}</small></a>`).join('')}</div>`).join('');
+    app.innerHTML = grupos.map((g) => `<h2 class="grupo">${g}</h2><div class="tiles">${ESC_LISTA.filter((e) => (e[3] || 'Escores') === g).map(([k, t, d, , href]) => `<a class="tile" href="${href || '#/escores/' + k}"><b>${t}</b><small>${d}</small></a>`).join('')}</div>`).join('');
   };
   const sexoSel = () => sel('sexo', 'Sexo', [['', '—'], ['F', 'Feminino'], ['M', 'Masculino']], { pac: 'sexo' });
   function ficha(card, chave, formHtml, calcular, lede) {
@@ -1154,6 +1156,44 @@
     form.addEventListener('input', guarda);
     form.addEventListener('change', guarda);
     $('#paclimpa', app).addEventListener('click', () => { PAC = {}; save('pcm.pac', PAC); pacResumo(); syncPacInputs(form); toast('Paciente limpo'); });
+  };
+
+  /* ================================================================
+     DOSES E DILUIÇÕES
+     ================================================================ */
+  let BUSCA_DOSE = '';
+  function medHtml(m) {
+    const partes = [`<p><b>Dose usual.</b> ${m.dose}</p>`];
+    if (m.renal) partes.push(`<p><b>Função renal</b> (ClCr, mL/min)</p>${kv(m.renal.map(([f, t]) => [f, t]))}`);
+    if (m.ev) partes.push(`<p><b>Diluição EV.</b> ${m.ev.diluente}${m.ev.volume && m.ev.volume !== '—' ? ', ' + m.ev.volume : ''} — correr em ${m.ev.tempo}.</p>`);
+    if (m.obs && m.obs.length) partes.push(ul(m.obs));
+    return partes.join('');
+  }
+  SECOES.doses = (app) => {
+    app.innerHTML = `<section class="card"><h2>Doses e diluições</h2><p class="lede">Ajuste renal e preparo dos EV mais usados na enfermaria. É um lembrete, não a bula: confira a apresentação e a compatibilidade com a farmácia do serviço.</p></section>
+      <label class="f busca"><span class="sr">Buscar medicamento</span><span class="in"><input id="bdose" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar: vancomicina, renal, EV…"></span></label>
+      <p class="small mut" style="margin:0 2px 8px">Procura no nome, na classe e no texto.</p>
+      <div id="dlista"></div>`;
+    const input = $('#bdose', app), lista = $('#dlista', app);
+    input.value = BUSCA_DOSE;
+    const desenha = () => {
+      BUSCA_DOSE = input.value;
+      const q = semAcento(BUSCA_DOSE.trim());
+      const termos = q ? q.split(/\s+/) : [];
+      const casa = (m) => {
+        if (!termos.length) return true;
+        const alvo = semAcento([m.nome, m.classe, m.busca || '', m.dose, (m.renal || []).map((r) => r.join(' ')).join(' '), m.ev ? Object.values(m.ev).join(' ') : '', (m.obs || []).join(' ')].join(' '));
+        return termos.every((t) => alvo.includes(t));
+      };
+      const achou = DS.MEDS.filter(casa);
+      if (!achou.length) { lista.innerHTML = `<p class="mut">Nada encontrado para “${esc(BUSCA_DOSE)}”.</p>`; return; }
+      const classes = [];
+      achou.forEach((m) => { if (!classes.includes(m.classe)) classes.push(m.classe); });
+      lista.innerHTML = classes.map((cl) => `<h2 class="grupo">${cl}</h2>` +
+        achou.filter((m) => m.classe === cl).map((m) => `<details class="acc" ${termos.length ? 'open' : ''}><summary>${m.nome}</summary><div>${medHtml(m)}</div></details>`).join('')).join('');
+    };
+    input.addEventListener('input', desenha);
+    desenha();
   };
 
   SECOES.ajustes = (app) => {
