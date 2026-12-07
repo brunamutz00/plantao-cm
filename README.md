@@ -3,6 +3,7 @@
 Ferramenta de bolso para plantão de enfermaria de clínica médica, como aplicativo web instalável no celular.
 
 - **Condutas** (conteúdo próprio, com referência): intercorrências graves (dor torácica, dispneia e EAP, choque e sepse, rebaixamento, convulsão, hipo e hiperglicemia, FA com alta resposta, sangramento digestivo), queixas do plantão (febre, dor, náusea, delirium, insônia, constipação, retenção urinária, PA elevada) e prescrição (antibióticos por foco, insulina, anticoagulação e reversão, profilaxia de TEV, transfusão), cada uma com prescrição exemplo para copiar.
+- **Doenças** prevalentes da enfermaria (doença renal crônica, insuficiência cardíaca, DPOC, diabetes, hipertensão e cuidados paliativos): o que conferir todo dia, ajustes de prescrição, descompensação e alta. Inclui a **rotina da visita**, um checklist do que conferir em todo paciente.
 - **Reposição** com prescrição pronta para copiar: K⁺ (VO e EV, com concentração, velocidade e limites por acesso), Mg²⁺, Na⁺ (hipo e hipernatremia por Adrogué-Madias, bolus de NaCl 3% e preparo), Ca²⁺ (hipo e hipercalcemia), fósforo e hipercalemia (passo a passo).
 - **Gasometria** passo a passo: distúrbio primário, compensação, ânion gap corrigido, delta-delta, P/F, gradiente A-a, gap osmolar e texto pronto para a evolução.
 - **ECG**: frequência, QTc (Bazett, Fridericia, Framingham, Hodges; correção para QRS largo), eixo, roteiro de leitura e achados graves.
@@ -12,12 +13,12 @@ Ferramenta de bolso para plantão de enfermaria de clínica médica, como aplica
 
 **IA**: [Plantão CM IA](https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr), página no claude.ai que usa a conta de quem abre (sem chave de API). Conduta em texto, leitura de foto de ECG, raio X e laudos, prescrição para copiar. O código está em `ia/index.html`. Não identifique o paciente.
 
-Funciona sem internet depois da primeira abertura. Dados do paciente (só peso, idade, sexo, altura e creatinina, sem nome), ajustes e marcações ficam no aparelho (localStorage). Nada é enviado para servidor (exceto o que você mandar, por conta própria, na página de IA).
+Funciona sem internet depois da primeira abertura. Os dados do paciente ficam numa tela própria (só peso, idade, sexo, altura e creatinina, sem nome) e entram sozinhos nas calculadoras. Eles, os ajustes e marcações ficam no aparelho (localStorage). Nada é enviado para servidor (exceto o que você mandar, por conta própria, na página de IA).
 
 ## Estrutura
 
 - `calc.js`: todas as fórmulas, sem dependência da tela.
-- `condutas.js`: textos das condutas (um objeto por tema).
+- `condutas.js`, `doencas.js`: textos (um objeto por tema), sem lógica de tela.
 - `app.js`: telas.
 - `tests/calc.test.js`: casos conhecidos para cada fórmula. Rodar com `node tests/calc.test.js`.
 - `tools/build-sw.js`: gera o `sw.js` (cache offline). Rodar antes de publicar uma versão nova.

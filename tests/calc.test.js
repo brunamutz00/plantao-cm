@@ -201,5 +201,19 @@ t('Condutas: ids únicos, grupo válido, campos obrigatórios', () => {
   for (const g of Object.keys(CD.GRUPOS)) if (!CD.CONDUTAS.some((c) => c.grupo === g)) throw new Error('grupo sem conduta ' + g);
 });
 
+const DOEN = require('../doencas.js');
+t('Doenças: ids únicos e campos obrigatórios', () => {
+  const ids = new Set();
+  for (const d of DOEN.DOENCAS) {
+    if (ids.has(d.id)) throw new Error('id repetido ' + d.id); ids.add(d.id);
+    for (const k of ['titulo', 'resumo', 'busca', 'rx', 'ref']) if (!d[k]) throw new Error(k + ' vazio em ' + d.id);
+    if (!d.secoes.length || d.secoes.some(([t2, it]) => !t2 || !it.length)) throw new Error('seção vazia em ' + d.id);
+  }
+});
+t('Rotina da visita: grupos com itens', () => {
+  if (!DOEN.ROTINA.length) throw new Error('rotina vazia');
+  for (const [t2, itens] of DOEN.ROTINA) if (!t2 || !itens.length) throw new Error('grupo vazio: ' + t2);
+});
+
 console.log(`${n - falhas}/${n} testes passaram`);
 if (falhas) process.exit(1);

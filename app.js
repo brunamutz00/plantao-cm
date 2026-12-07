@@ -2,8 +2,9 @@
 (function () {
   'use strict';
   const C = window.Calc;
-  const VERSAO = '1.1.0';
+  const VERSAO = '1.2.0';
   const CD = window.Condutas;
+  const DO = window.Doencas;
   // Página de IA no claude.ai (usa a assinatura de quem abre; nada passa por este app)
   const IA_URL = 'https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr';
 
@@ -38,6 +39,7 @@
   function setPac(k, v) { PAC[k] = v; save('pcm.pac', PAC); pacResumo(); }
   function pacResumo() {
     const b = $('#pacbtn');
+    if (!b) return;
     const p = [];
     if (okn(pac('peso'))) p.push(fmt(pac('peso')) + ' kg');
     if (okn(pac('idade'))) p.push(fmt(pac('idade'), 0) + ' a');
@@ -45,10 +47,9 @@
     b.textContent = p.length ? p.join(' · ') : 'Paciente';
     b.classList.toggle('vazio', !p.length);
   }
-  function pacForm() {
-    $('#pacform').innerHTML = PAC_CAMPOS.map(([k, l, u]) => inp('pac-' + k, l, u, { pac: k })).join('') +
+  function pacFormHtml() {
+    return PAC_CAMPOS.map(([k, l, u]) => inp('pac-' + k, l, u, { pac: k })).join('') +
       sel('pac-sexo', 'Sexo', [['', '—'], ['F', 'Feminino'], ['M', 'Masculino']], { pac: 'sexo' });
-    syncPacInputs($('#pacform'));
   }
 
   /* ================= construtores de formulário ================= */
@@ -152,15 +153,19 @@
   /* ================= roteador ================= */
   const SECOES = {};
   function rota() {
-    const h = (location.hash || '#/reposicao').slice(2).split('/');
-    const sec = SECOES[h[0]] ? h[0] : 'reposicao';
-    $$('.nav a').forEach((a) => { if (a.dataset.sec === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const h = (location.hash || '#/condutas').slice(2).split('/');
+    const sec = SECOES[h[0]] ? h[0] : 'condutas';
+    const aba = EXAMES.some(([k]) => k === sec) ? 'exames' : sec;
+    $$('.nav a').forEach((a) => { if (a.dataset.sec === aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const chip = $('#pacbtn'); if (chip) chip.setAttribute('aria-current', sec === 'paciente' ? 'page' : 'false');
     // cada tela ganha um contêiner novo: os ouvintes da tela anterior morrem com ela
     const view = document.createElement('div');
     $('#app').replaceChildren(view);
     SECOES[sec](view, h.slice(1));
     window.scrollTo(0, 0);
   }
+  const EXAMES = [['gaso', 'Gasometria'], ['ecg', 'ECG'], ['rx', 'Raio X']];
+  const segExames = (atual) => `<nav class="seg forte" aria-label="Exames">${EXAMES.map(([k, t]) => `<a href="#/${k}" ${k === atual ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav>`;
   function seg(base, itens, atual) {
     return `<nav class="seg" aria-label="Subseções">${itens.map(([k, t]) => `<a href="#/${base}/${k}" ${k === atual ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav>`;
   }
@@ -544,7 +549,7 @@
     'alcalose respiratória': 'Dor, ansiedade, hipoxemia, TEP, sepse precoce, febre, gestação, cirrose, salicilato, ventilação excessiva.'
   };
   SECOES.gaso = (app) => {
-    app.innerHTML = `<section class="card">
+    app.innerHTML = segExames('gaso') + `<section class="card">
       <h2>Gasometria passo a passo</h2>
       <p class="lede">pH → distúrbio primário → compensação → ânion gap → delta-delta → oxigenação.</p>
       ${radios('tipo', [['arterial', 'Arterial'], ['venosa', 'Venosa']], 'arterial', 'Amostra')}
@@ -604,7 +609,7 @@
   const ECGSUB = [['calc', 'Calculadoras'], ['roteiro', 'Roteiro'], ['graves', 'Achados graves']];
   SECOES.ecg = (app, sub) => {
     const s = ECGSUB.some(([k]) => k === sub[0]) ? sub[0] : 'calc';
-    app.innerHTML = seg('ecg', ECGSUB, s) + '<div id="ficha"></div>';
+    app.innerHTML = segExames('ecg') + seg('ecg', ECGSUB, s) + '<div id="ficha"></div>';
     ({ calc: ecgCalc, roteiro: ecgRoteiro, graves: ecgGraves })[s]($('#ficha'));
   };
   function ecgCalc(el) {
@@ -715,7 +720,7 @@
   const RXSUB = [['roteiro', 'Roteiro'], ['dispositivos', 'Dispositivos'], ['padroes', 'Padrões']];
   SECOES.rx = (app, sub) => {
     const s = RXSUB.some(([k]) => k === sub[0]) ? sub[0] : 'roteiro';
-    app.innerHTML = seg('rx', RXSUB, s) + '<div id="ficha"></div>';
+    app.innerHTML = segExames('rx') + seg('rx', RXSUB, s) + '<div id="ficha"></div>';
     ({ roteiro: rxRoteiro, dispositivos: rxDisp, padroes: rxPadroes })[s]($('#ficha'));
   };
   const ROTEIRO_RX = [
@@ -1010,11 +1015,12 @@
     input.addEventListener('input', desenha);
     desenha();
   };
-  function condutaDetalhe(app, c) {
+  function condutaDetalhe(app, c) { temaDetalhe(app, c, '#/condutas', 'Condutas', CD.GRUPOS[c.grupo]); }
+  function temaDetalhe(app, c, voltarHref, voltarNome, etiqueta) {
     const ver = VER[c.id] || [];
-    app.innerHTML = `<a class="back" href="#/condutas">‹ Condutas</a>
+    app.innerHTML = `<a class="back" href="${voltarHref}">‹ ${voltarNome}</a>
       <section class="card conduta">
-        <p class="small mut grupo-tag">${CD.GRUPOS[c.grupo]}</p>
+        <p class="small mut grupo-tag">${etiqueta}</p>
         <h2>${c.titulo}</h2>
         <p class="lede">${c.resumo}</p>
         ${c.secoes.map(([t, itens]) => `<h3>${t}</h3><ul class="list">${itens.map((i) => `<li>${i}</li>`).join('')}</ul>`).join('')}
@@ -1025,6 +1031,47 @@
       ${IA_URL ? `<div class="tiles" style="margin-bottom:12px">${iaCard()}</div>` : ''}
       <p class="small mut ref"><b>Base:</b> ${esc(c.ref)}</p>`;
   }
+
+  /* ================================================================
+     DOENÇAS E ROTINA
+     ================================================================ */
+  VER.drc = [['#/escores/renal', 'Função renal'], ['#/reposicao/hiperk', 'Hipercalemia'], ['#/gaso', 'Gasometria']];
+  VER.ic = [['#/condutas/dispneia-eap', 'Dispneia e EAP'], ['#/reposicao/k', 'Reposição de K⁺'], ['#/condutas/fa-alta-resposta', 'FA com alta resposta']];
+  VER.dpoc = [['#/gaso', 'Gasometria'], ['#/condutas/dispneia-eap', 'Dispneia e EAP'], ['#/rx/padroes', 'Raio X: padrões']];
+  VER.dm = [['#/condutas/insulina', 'Insulina na enfermaria'], ['#/condutas/hipoglicemia', 'Hipoglicemia'], ['#/condutas/hiperglicemia-cad', 'CAD e EHH']];
+  VER.has = [['#/condutas/pa-elevada', 'PA elevada sem emergência'], ['#/escores/renal', 'Função renal']];
+  VER.paliativos = [['#/escores/opioide', 'Conversão de opioides'], ['#/condutas/dor', 'Dor e analgesia'], ['#/condutas/delirium', 'Agitação e delirium']];
+  SECOES.doencas = (app, sub) => {
+    if (sub[0] === 'rotina') return rotinaTela(app);
+    const d = sub[0] && DO.DOENCAS.find((x) => x.id === sub[0]);
+    if (d) return temaDetalhe(app, d, '#/doencas', 'Doenças', 'Doença crônica na enfermaria');
+    app.innerHTML = `<div class="tiles"><a class="tile destaque" href="#/doencas/rotina"><b>Rotina da visita ✓</b><small>O que conferir em todo paciente, todo dia. Marque enquanto passa visita.</small></a></div>
+      <h2 class="grupo">Doenças prevalentes</h2>
+      <div class="tiles">${DO.DOENCAS.map((x) => `<a class="tile" href="#/doencas/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>
+      <p class="small mut" style="margin-top:14px">Conteúdo próprio, escrito a partir de diretrizes publicadas (referência em cada tema). Adulto, sem gestação. Confira com o protocolo do serviço.</p>`;
+  };
+  function rotinaTela(app) {
+    app.innerHTML = `<a class="back" href="#/doencas">‹ Doenças</a>
+      <section class="card"><h2>Rotina da visita</h2><p class="lede">O que conferir em todo paciente internado. As marcações ficam só nesta sessão; use o botão para zerar no próximo leito.</p></section>` +
+      DO.ROTINA.map((g, i) => `<section class="card" data-rot="${i}"><h3>${g[0]}</h3>${checklist(g[1].map((t) => [t, '']), 'rot' + i)}</section>`).join('');
+    $$('[data-rot]', app).forEach((el, i) => bindChecklist(el, 'rot' + i));
+  }
+
+  SECOES.paciente = (app) => {
+    app.innerHTML = `<section class="card">
+        <h2>Paciente</h2>
+        <p class="lede">Preenchido aqui, entra sozinho nas calculadoras. Fica só neste aparelho. <b>Não digite nome nem prontuário.</b></p>
+        <div class="grid" id="pacform">${pacFormHtml()}</div>
+        <p style="margin-top:12px"><button class="btn ghost" type="button" id="paclimpa">Limpar paciente</button></p>
+      </section>
+      <section class="card"><h3>Onde é usado</h3><p class="ver"><a href="#/escores/renal">Função renal</a><a href="#/reposicao/k">Reposição de K⁺</a><a href="#/reposicao/mg">Magnésio</a><a href="#/reposicao/na">Sódio</a><a href="#/reposicao/p">Fósforo</a><a href="#/escores/correcoes">Correções</a></p></section>`;
+    const form = $('#pacform', app);
+    syncPacInputs(form);
+    const guarda = (e) => { const k = e.target.dataset.pac; if (k) setPac(k, e.target.value); };
+    form.addEventListener('input', guarda);
+    form.addEventListener('change', guarda);
+    $('#paclimpa', app).addEventListener('click', () => { PAC = {}; save('pcm.pac', PAC); pacResumo(); syncPacInputs(form); toast('Paciente limpo'); });
+  };
 
   SECOES.ajustes = (app) => {
     const tema = load('pcm.tema', 'auto');
@@ -1075,23 +1122,7 @@
 
   /* ================= início ================= */
   aplicaTema();
-  pacForm();
   pacResumo();
-  $('#pacbtn').addEventListener('click', () => {
-    const box = $('#pacbox'); box.hidden = !box.hidden;
-    $('#pacbtn').setAttribute('aria-expanded', String(!box.hidden));
-    if (!box.hidden) syncPacInputs(box);
-  });
-  $('#pacform').addEventListener('input', (e) => {
-    const k = e.target.dataset.pac; if (!k) return;
-    setPac(k, e.target.value);
-    // atualiza fichas abertas que usam o paciente
-    const app = $('#app');
-    syncPacInputs(app);
-    $$('[data-out]', app).forEach((o) => o.parentElement && o.parentElement.dispatchEvent(new Event('change', { bubbles: true })));
-  });
-  $('#pacform').addEventListener('change', (e) => { const k = e.target.dataset.pac; if (k) setPac(k, e.target.value); });
-  $('#paclimpa').addEventListener('click', () => { PAC = {}; save('pcm.pac', PAC); pacResumo(); syncPacInputs(document); rota(); });
   window.addEventListener('hashchange', rota);
   rota();
 })();
