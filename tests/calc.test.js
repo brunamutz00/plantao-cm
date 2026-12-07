@@ -289,9 +289,56 @@ t('Doses: campos obrigatórios e faixas renais preenchidas', () => {
 });
 
 const ROT = require('../rotinas.js');
-t('Rotinas: admissão, visita e alta com grupos preenchidos', () => {
+
+/* Faixas de ajuste renal */
+t('faixaRenal entende >, <, ≥, ≤ e intervalos', () => {
+  assert.deepStrictEqual(C.faixaRenal('> 50'), { min: 50, max: Infinity, minEx: true });
+  assert.deepStrictEqual(C.faixaRenal('≥ 30'), { min: 30, max: Infinity });
+  assert.deepStrictEqual(C.faixaRenal('< 30'), { min: 0, max: 30, maxEx: true });
+  assert.deepStrictEqual(C.faixaRenal('≤ 50'), { min: 0, max: 50 });
+  assert.deepStrictEqual(C.faixaRenal('30–60'), { min: 30, max: 60 });
+  assert.strictEqual(C.faixaRenal('Qualquer'), null);
+});
+t('casaFaixa respeita limites abertos e fechados', () => {
+  assert.strictEqual(C.casaFaixa('> 50', 50), false);
+  assert.strictEqual(C.casaFaixa('> 50', 50.1), true);
+  assert.strictEqual(C.casaFaixa('< 30', 30), false);
+  assert.strictEqual(C.casaFaixa('< 30', 29.9), true);
+  assert.strictEqual(C.casaFaixa('30–60', 30), true);
+  assert.strictEqual(C.casaFaixa('30–60', 60), true);
+  assert.strictEqual(C.casaFaixa('30–60', 60.5), false);
+});
+t('escolheFaixa arredonda para baixo quando há buraco entre faixas', () => {
+  const f = [['> 50', 'a'], ['26–50', 'b'], ['10–25', 'c'], ['< 10', 'd']];
+  assert.strictEqual(C.escolheFaixa(f, 80), 0);
+  assert.strictEqual(C.escolheFaixa(f, 50), 1);
+  assert.strictEqual(C.escolheFaixa(f, 25.5), 2);
+  assert.strictEqual(C.escolheFaixa(f, 5), 3);
+  assert.strictEqual(C.faixaNormal(f), 0);
+});
+t('toda faixa numérica de doses.js é reconhecida', () => {
+  const DOSES = require('../doses.js');
+  for (const m of DOSES.MEDS) {
+    for (const [rotulo] of (m.renal || [])) {
+      const temNumero = /\d/.test(rotulo);
+      const simbolo = /^[\s]*[<>≤≥\d]/.test(rotulo);
+      if (temNumero && simbolo && !C.faixaRenal(rotulo)) throw new Error('faixa não entendida em ' + m.nome + ': ' + rotulo);
+    }
+  }
+});
+t('cada medicamento com faixas numéricas tem uma faixa para clearance 10, 35 e 90', () => {
+  const DOSES = require('../doses.js');
+  for (const m of DOSES.MEDS) {
+    const faixas = m.renal || [];
+    if (!faixas.some(([r]) => C.faixaRenal(r))) continue;
+    for (const clcr of [10, 35, 90]) {
+      if (C.escolheFaixa(faixas, clcr) < 0) throw new Error(m.nome + ' sem faixa para clearance ' + clcr);
+    }
+  }
+});
+t('Rotinas: as seis do dia, com grupos preenchidos', () => {
   const ids = ROT.ROTINAS.map((r) => r.id);
-  for (const k of ['admissao', 'visita', 'alta']) if (!ids.includes(k)) throw new Error('falta rotina ' + k);
+  for (const k of ['admissao', 'sequencia', 'retirar', 'evolucao', 'deprescrever', 'alta']) if (!ids.includes(k)) throw new Error('falta rotina ' + k);
   for (const r of ROT.ROTINAS) {
     if (!r.titulo || !r.resumo || !r.grupos.length) throw new Error('rotina incompleta: ' + r.id);
     for (const [t2, itens] of r.grupos) if (!t2 || !itens.length) throw new Error('grupo vazio em ' + r.id);

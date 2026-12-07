@@ -430,6 +430,48 @@
     return Math.max(0, peso * (hbAlvo - hbAtual) * 2.4 + res);
   }
 
+  /* Faixas de ajuste renal escritas como '> 50', '< 30', '30–60', '≥ 30'.
+     Devolve {min, max} em mL/min, com minEx/maxEx para os limites abertos, ou null. */
+  function faixaRenal(rotulo) {
+    const t = String(rotulo == null ? '' : rotulo).replace(',', '.');
+    let m = t.match(/^\s*([<>\u2264\u2265])\s*(\d+(?:\.\d+)?)/);
+    if (m) {
+      const v = Number(m[2]);
+      if (m[1] === '>') return { min: v, max: Infinity, minEx: true };
+      if (m[1] === '\u2265') return { min: v, max: Infinity };
+      if (m[1] === '<') return { min: 0, max: v, maxEx: true };
+      return { min: 0, max: v };
+    }
+    m = t.match(/^\s*(\d+(?:\.\d+)?)\s*[\u2013-]\s*(\d+(?:\.\d+)?)/);
+    if (m) return { min: Number(m[1]), max: Number(m[2]) };
+    return null;
+  }
+  function casaFaixa(rotulo, clcr) {
+    const f = faixaRenal(rotulo);
+    if (!f || !(clcr >= 0)) return false;
+    if (f.minEx ? clcr <= f.min : clcr < f.min) return false;
+    if (f.maxEx ? clcr >= f.max : clcr > f.max) return false;
+    return true;
+  }
+  /* Índice da faixa que vale para este clearance. Sem encaixe exato, arredonda
+     para baixo (dose mais conservadora). Devolve -1 se nenhuma faixa numérica serve. */
+  function escolheFaixa(faixas, clcr) {
+    if (!Array.isArray(faixas) || !(clcr >= 0)) return -1;
+    const rotulos = faixas.map((f) => (Array.isArray(f) ? f[0] : f));
+    let i = rotulos.findIndex((r) => casaFaixa(r, clcr));
+    if (i < 0) i = rotulos.findIndex((r) => casaFaixa(r, Math.floor(clcr)));
+    return i;
+  }
+  /* Índice da faixa de função renal normal: a de maior limite inferior. */
+  function faixaNormal(faixas) {
+    let melhor = -1, alvo = -Infinity;
+    (faixas || []).forEach((f, i) => {
+      const r = faixaRenal(Array.isArray(f) ? f[0] : f);
+      if (r && r.min > alvo) { alvo = r.min; melhor = i; }
+    });
+    return melhor;
+  }
+
   /* ---------------- soros e gotejamento ----------------
      Necessidade hídrica de manutenção no adulto. Holliday-Segar (regra 100/50/20 por dia)
      e a regra prática de 25–30 mL/kg/dia, que costuma ser menor e mais segura em adulto.
@@ -586,7 +628,8 @@
     fcPorRR, qtc, qtModificadoQRSLargo, classificaQTc, eixo,
     news2, qsofa, curb65, wellsTEP, wellsTVP, padua,
     UNIDADES, concentracao, doseParaMlh, mlhParaDose,
-    manutencaoHidrica, gotas, velocidade, tempoInfusao, ferroGanzoni, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
+    manutencaoHidrica, gotas, velocidade, tempoInfusao, ferroGanzoni,
+    faixaRenal, casaFaixa, escolheFaixa, faixaNormal, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
     converteCorticoide, converteOpioide
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Calc;

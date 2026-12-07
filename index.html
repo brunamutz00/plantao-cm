@@ -182,6 +182,8 @@ h2.grupo{font-size:17px;margin:18px 0 8px;color:var(--mut);text-transform:upperc
 .foot{font-size:13px;color:var(--mut);margin-top:16px}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:30}
 @media (min-width:900px){ .nav a{font-size:12.5px} }
+.faixa{font:600 12px var(--f-m);color:var(--acc);background:var(--soft);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.cont{font:600 13px var(--f-m);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:1px 9px;vertical-align:middle}
 #favbtn[aria-pressed="true"] svg{fill:var(--warn);stroke:var(--warn)}
 .brand h1{white-space:nowrap}
 @media (max-width:440px){ .brand h1{display:none} .top .wrap{gap:4px} }
@@ -199,7 +201,7 @@ dl.atb{margin:0;display:grid;gap:8px}
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#/reposicao" aria-label="Plantão CM, início">
+    <a class="brand" href="#/visita" aria-label="Plantão CM, início">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14213d"/><path d="M4 18h6l2.5-7 4 13 3-9 1.5 3H28" fill="none" stroke="#8cb0ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <h1>Plantão CM</h1>
     </a>
@@ -214,8 +216,8 @@ dl.atb{margin:0;display:grid;gap:8px}
 
 <nav class="nav" aria-label="Seções">
   <div class="wrap">
+    <a href="#/visita" data-sec="visita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11v12H4z"/><path d="M15 11h3.5L21 14v5h-6"/><circle cx="7.5" cy="19.5" r="1.6"/><circle cx="17.5" cy="19.5" r="1.6"/><path d="M7 10.5h5M9.5 8v5"/></svg>Visita</a>
     <a href="#/condutas" data-sec="condutas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6M9 18h3"/></svg>Condutas</a>
-    <a href="#/doencas" data-sec="doencas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.3-7-9.4A4.1 4.1 0 0 1 12 8.4a4.1 4.1 0 0 1 7 2.7c0 5.1-7 9.4-7 9.4z"/><path d="M3 13h3l1.5-2.5L9.5 15 11 13h2"/></svg>Enfermaria</a>
     <a href="#/reposicao" data-sec="reposicao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6M10 2v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 16l-5-9V2"/><path d="M7 14h10"/></svg>Reposição</a>
     <a href="#/gaso" data-sec="exames"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M5 12h2.5l2-4.5 3 9 2-4.5h4"/></svg>Exames</a>
     <a href="#/escores" data-sec="escores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>Cálculos</a>

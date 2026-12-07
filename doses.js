@@ -101,8 +101,9 @@
   {
     nome: 'Nitrofurantoína', classe: 'Antimicrobianos', busca: 'cistite itu macrodantina',
     dose: '100 mg VO 6/6 h por 5 dias (cistite)',
-    renal: [['≥ 30', 'Pode usar'], ['< 30', 'Contraindicada: não atinge concentração urinária e acumula']],
-    obs: ['Só para cistite: não trata pielonefrite nem infecção sistêmica.']
+    renal: [['≥ 45', 'Pode usar'], ['30–44', 'Só curso curto (3–7 dias) em cistite baixa, quando não houver outra opção'], ['< 30', 'Contraindicada: não atinge concentração urinária e acumula']],
+    obs: ['Só para cistite: não trata pielonefrite nem infecção sistêmica.',
+      'O limite subiu de 30 para <b>45 mL/min</b> (alerta da MHRA, Reino Unido): abaixo disso falha por não concentrar na urina, e acumula.']
   },
   {
     nome: 'Fluconazol', classe: 'Antimicrobianos', busca: 'candida candidiase antifungico',
@@ -188,7 +189,8 @@
     nome: 'Enoxaparina', classe: 'Anticoagulação', busca: 'clexane heparina baixo peso profilaxia tev',
     dose: 'Profilaxia 40 mg SC 1x/dia; plena 1 mg/kg SC 12/12 h',
     renal: [['≥ 30', 'Dose usual'], ['< 30', 'Profilaxia 20 mg 1x/dia; plena 1 mg/kg 1x/dia']],
-    obs: ['IMC ≥ 40 ou peso > 120 kg: profilaxia de 40 mg 12/12 h; considere anti-Xa.', 'Última dose plena ao menos 24 h antes de punção neuroaxial (12 h se profilática).']
+    obs: ['IMC ≥ 40 ou peso > 120 kg: profilaxia de 40 mg 12/12 h; considere anti-Xa.',
+      'Profilaxia com ClCr < 30: a bula brasileira e a europeia trazem 20 mg/dia; a americana, 30 mg/dia. Um estudo pequeno em idosos mostrou anti-Xa abaixo do alvo com 20 mg. Siga o protocolo do serviço, ou prefira heparina não fracionada.', 'Última dose plena ao menos 24 h antes de punção neuroaxial (12 h se profilática).']
   },
   {
     nome: 'Heparina não fracionada', classe: 'Anticoagulação', busca: 'hnf heparina sodica ttpa bomba',
@@ -319,7 +321,8 @@
     nome: 'Metformina', classe: 'Endócrino e metabólico', busca: 'glifage diabetes oral acidose lactica',
     dose: '500–850 mg 2–3x/dia com as refeições',
     renal: [['> 45', 'Dose usual'], ['30–45', 'Máx. 1.000 mg/dia; não inicie'], ['< 30', 'Contraindicada']],
-    obs: ['Suspenda na internação por doença aguda, hipoxemia, choque, IRA e no dia do contraste.']
+    obs: ['Suspenda na internação por doença aguda, hipoxemia, choque e IRA.',
+      'Contraste iodado: suspenda no dia do exame e por 48 h se TFG 30–60, se o contraste for intra-arterial, ou se houver hepatopatia, etilismo ou IC. Retome com a creatinina conferida.']
   },
   {
     nome: 'Corticoides', classe: 'Endócrino e metabólico', busca: 'prednisona dexametasona hidrocortisona metilprednisolona equivalencia',

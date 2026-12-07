@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.Calc;
-  const VERSAO = '1.3.0';
+  const VERSAO = '1.4.0';
   const CD = window.Condutas;
   const DO = window.Doencas;
   const INF = window.Infusoes;
@@ -92,6 +92,19 @@
   function rx(texto, titulo = 'Prescrição sugerida') {
     return `<div class="rx"><div class="h"><span>${titulo}</span><button class="btn sm" type="button" data-copy>Copiar</button></div><pre>${esc(texto)}</pre></div>`;
   }
+  /* Caixa "padrão do meu hospital": uma por tema, guardada só neste aparelho. */
+  function notaHospital(chave, titulo) {
+    return `<section class="card"><h3>${titulo || 'Padrão do meu hospital'}</h3>
+      <p class="small mut" style="margin-bottom:8px">O que o seu serviço faz neste tema: padronização, apresentação disponível, o que a CCIH ou a farmácia pedem. Fica só neste aparelho.</p>
+      <label class="f"><span class="sr">Anotação</span><textarea class="ta" data-nota="${esc(chave)}" rows="3" placeholder="escreva aqui"></textarea></label></section>`;
+  }
+  function bindNotas(root) {
+    $$('[data-nota]', root).forEach((ta) => {
+      const k = 'pcm.nota.' + ta.dataset.nota;
+      ta.value = load(k, '');
+      ta.addEventListener('input', () => save(k, ta.value));
+    });
+  }
   function kv(pares) { return `<dl class="kv">${pares.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`; }
   const falta = (txt) => `<p class="mut small">${txt}</p>`;
 
@@ -171,10 +184,10 @@
   /* ================= roteador ================= */
   const SECOES = {};
   function rota() {
-    const h = (location.hash || '#/condutas').slice(2).split('/');
-    const sec = SECOES[h[0]] ? h[0] : 'condutas';
+    const h = (location.hash || '#/visita').slice(2).split('/');
+    const sec = SECOES[h[0]] ? h[0] : 'visita';
     const aba = EXAMES.some(([k]) => k === sec) ? 'exames' : (sec === 'doses' || sec === 'soro') ? 'escores'
-      : (sec === 'atb' || sec === 'busca') ? 'condutas' : sec;
+      : (sec === 'atb' || sec === 'busca') ? 'condutas' : (sec === 'renal' || sec === 'doencas') ? 'visita' : sec;
     $$('.nav a').forEach((a) => { if (a.dataset.sec === aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const chip = $('#pacbtn'); if (chip) chip.setAttribute('aria-current', sec === 'paciente' ? 'page' : 'false');
     // cada tela ganha um contêiner novo: os ouvintes da tela anterior morrem com ela
@@ -186,7 +199,7 @@
   }
   /* ---------- favoritos e recentes (só neste aparelho) ---------- */
   const rotaAtual = () => location.hash || '#/condutas';
-  const SEM_ATALHO = ['#/condutas', '#/busca', '#/doencas', '#/escores', '#/reposicao', '#/ajustes', '#/paciente'];
+  const SEM_ATALHO = ['#/condutas', '#/busca', '#/visita', '#/doencas', '#/escores', '#/reposicao', '#/ajustes', '#/paciente'];
   function tituloTela(view) {
     const h = $('h2:not(.grupo)', view) || $('.seg [aria-current="true"]', view);
     return h ? h.textContent.trim().slice(0, 40) : '';
@@ -837,6 +850,7 @@
     ['bomba', 'Drogas em infusão', 'Dose ↔ mL/h, com a diluição do serviço', 'Infusões e doses'],
     ['doses', 'Doses e diluições', 'Ajuste renal e como diluir os EV mais usados', 'Infusões e doses', '#/doses'],
     ['renal', 'Função renal', 'CKD-EPI 2021 e Cockcroft-Gault', 'Infusões e doses'],
+    ['revrenal', 'Revisão pela função renal', 'Quem precisa de ajuste com a creatinina de hoje', 'Infusões e doses', '#/renal'],
     ['correcoes', 'Correções', 'Ca, Na pela glicose, osmolaridade, peso ideal', 'Infusões e doses'],
     ['news2', 'NEWS2', 'Deterioração clínica na enfermaria', 'Escores'],
     ['qsofa', 'qSOFA', 'Risco em suspeita de infecção', 'Escores'],
@@ -1165,8 +1179,10 @@
       ${c.alarme && c.alarme.length ? st('perigo', ul(c.alarme), 'Sinais de alarme') : ''}
       ${c.rx ? rx(c.rx, 'Prescrição exemplo · ajuste ao paciente') : ''}
       ${ver.length ? `<section class="card"><h3>Ver também</h3><p class="ver">${ver.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</p></section>` : ''}
+      ${notaHospital('tema-' + c.id)}
       ${IA_URL ? `<div class="tiles" style="margin-bottom:12px">${iaCard(c.titulo)}</div>` : ''}
       <p class="small mut ref"><b>Base:</b> ${esc(c.ref)}</p>`;
+    bindNotas(app);
   }
 
   /* ================================================================
@@ -1179,29 +1195,36 @@
   VER.has = [['#/condutas/pa-elevada', 'PA elevada sem emergência'], ['#/escores/renal', 'Função renal']];
   VER.cirrose = [['#/escores/child', 'Child-Pugh'], ['#/escores/meld', 'MELD-Na'], ['#/condutas/hda', 'Sangramento digestivo'], ['#/reposicao/na', 'Sódio']];
   VER.avc = [['#/condutas/rebaixamento', 'Rebaixamento'], ['#/escores/glasgow', 'Glasgow'], ['#/condutas/profilaxia-tev', 'Profilaxia de TEV']];
-  VER.idoso = [['#/condutas/delirium', 'Agitação e delirium'], ['#/condutas/dor', 'Dor e analgesia'], ['#/doencas/paliativos', 'Cuidados paliativos']];
+  VER.idoso = [['#/condutas/delirium', 'Agitação e delirium'], ['#/condutas/dor', 'Dor e analgesia'], ['#/visita/paliativos', 'Cuidados paliativos']];
   VER.abstinencia = [['#/condutas/convulsao', 'Crise convulsiva'], ['#/reposicao/mg', 'Magnésio'], ['#/reposicao/p', 'Fósforo']];
   VER.anemia = [['#/condutas/transfusao', 'Transfusão'], ['#/condutas/hda', 'Sangramento digestivo']];
   VER.tireoide = [['#/condutas/fa-alta-resposta', 'FA com alta resposta'], ['#/ecg/calc', 'ECG: FC e QTc']];
   VER.hiv = [['#/atb', 'Antibiótico por foco'], ['#/gaso', 'Gasometria'], ['#/escores/curb65', 'CURB-65']];
   VER.paliativos = [['#/escores/opioide', 'Conversão de opioides'], ['#/condutas/dor', 'Dor e analgesia'], ['#/condutas/delirium', 'Agitação e delirium']];
-  SECOES.doencas = (app, sub) => {
-    const r = sub[0] && RT.ROTINAS.find((x) => x.id === sub[0]);
+  SECOES.doencas = (app, sub) => { location.replace('#/visita' + (sub[0] ? '/' + sub[0] : '')); };
+  const rot = (id) => RT.ROTINAS.find((x) => x.id === id);
+  const rotTile = (id) => { const x = rot(id); return x ? `<a class="tile destaque" href="#/visita/${x.id}"><b>${x.titulo} ✓</b><small>${x.resumo}</small></a>` : ''; };
+  SECOES.visita = (app, sub) => {
+    const r = sub[0] && rot(sub[0]);
     if (r) return rotinaTela(app, r);
     const d = sub[0] && DO.DOENCAS.find((x) => x.id === sub[0]);
-    if (d) return temaDetalhe(app, d, '#/doencas', 'Enfermaria', 'Doença crônica na enfermaria');
-    app.innerHTML = `<h2 class="grupo">Rotinas do dia</h2>
-      <div class="tiles">${RT.ROTINAS.map((x) => `<a class="tile destaque" href="#/doencas/${x.id}"><b>${x.titulo} ✓</b><small>${x.resumo}</small></a>`).join('')}</div>
+    if (d) return temaDetalhe(app, d, '#/visita', 'Visita', 'Doença crônica na enfermaria');
+    app.innerHTML = `<h2 class="grupo">A visita de hoje</h2>
+      <div class="tiles">${rotTile('sequencia')}${rotTile('retirar')}${rotTile('evolucao')}<a class="tile destaque" href="#/renal"><b>Revisão pela função renal</b><small>O que ajustar com a creatinina de hoje</small></a></div>
+      <h2 class="grupo">Entrada e saída</h2>
+      <div class="tiles">${rotTile('admissao')}${rotTile('deprescrever')}${rotTile('alta')}</div>
       <h2 class="grupo">Doenças prevalentes</h2>
-      <div class="tiles">${DO.DOENCAS.map((x) => `<a class="tile" href="#/doencas/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>
+      <div class="tiles">${DO.DOENCAS.map((x) => `<a class="tile" href="#/visita/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>
       <p class="small mut" style="margin-top:14px">Conteúdo próprio, escrito a partir de diretrizes publicadas (referência em cada tema). Adulto, sem gestação. Confira com o protocolo do serviço.</p>`;
   };
   function rotinaTela(app, r) {
-    app.innerHTML = `<a class="back" href="#/doencas">‹ Enfermaria</a>
+    app.innerHTML = `<a class="back" href="#/visita">‹ Visita</a>
       <section class="card"><h2>${r.titulo}</h2><p class="lede">${r.resumo}${r.nota ? ' ' + r.nota : ''}</p></section>` +
       r.grupos.map((g, i) => `<section class="card" data-rot="${i}"><h3>${g[0]}</h3>${checklist(g[1].map((t) => [t, '']), r.id + i)}</section>`).join('') +
-      (r.rx ? rx(r.rx, 'Modelo para copiar e adaptar') : '');
+      (r.rx ? rx(r.rx, 'Modelo para copiar e adaptar') : '') +
+      notaHospital('rotina-' + r.id, 'Como é no meu hospital');
     $$('[data-rot]', app).forEach((el, i) => bindChecklist(el, r.id + i));
+    bindNotas(app);
   }
 
   /* ================================================================
@@ -1217,13 +1240,14 @@
     const secoes = (x) => (x.secoes || []).map(([t, i]) => t + ' ' + i.join(' ')).join(' ');
     CD.CONDUTAS.filter((x) => x.id !== 'antibioticos').forEach((x) => add('Conduta', x.titulo, x.resumo, '#/condutas/' + x.id, x.busca + ' ' + secoes(x)));
     ATB.FOCOS.forEach((x) => add('Antibiótico', x.titulo, x.resumo, '#/atb/' + x.id, 'antibiotico atb ' + x.busca + ' ' + x.cenarios.map((c) => [c.nome, c.primeira, c.alergia, c.vo].join(' ')).join(' ')));
-    DO.DOENCAS.forEach((x) => add('Doença', x.titulo, x.resumo, '#/doencas/' + x.id, (x.busca || '') + ' ' + secoes(x)));
-    RT.ROTINAS.forEach((x) => add('Rotina', x.titulo, x.resumo, '#/doencas/' + x.id, x.grupos.map((g) => g[1].join(' ')).join(' ')));
+    DO.DOENCAS.forEach((x) => add('Doença', x.titulo, x.resumo, '#/visita/' + x.id, (x.busca || '') + ' ' + secoes(x)));
+    RT.ROTINAS.forEach((x) => add('Rotina', x.titulo, x.resumo, '#/visita/' + x.id, x.grupos.map((g) => g[1].join(' ')).join(' ')));
     ESC_LISTA.forEach(([k, t, d, g, href]) => add('Cálculo', t, d, href || '#/escores/' + k, g + ' escore calculadora'));
     REPO.forEach(([k]) => add('Reposição', REPO_NOME[k] || k, 'Reposição e correção', '#/reposicao/' + k, 'reposicao eletrolito'));
     SORO_SUB.forEach(([k, t]) => add('Soro', t, 'Soro e protocolos', '#/soro/' + k, 'soro hidratacao protocolo preparo'));
     EXAMES.forEach(([k, t]) => add('Exame', t, 'Interpretação passo a passo', '#/' + k, 'exame interpretacao'));
     DS.MEDS.forEach((m) => add('Dose', m.nome, m.classe, '#/doses', [m.busca || '', m.dose, (m.renal || []).length ? 'renal ajuste ' + m.renal.map((r) => r.join(' ')).join(' ') : '', m.ev ? 'ev diluicao ' + Object.values(m.ev).join(' ') : ''].join(' '), m.nome));
+    add('Visita', 'Revisão pela função renal', 'Doses a ajustar com a creatinina de hoje', '#/renal', 'ajuste renal clearance dose creatinina revisao');
     add('Paciente', 'Dados do paciente', 'Peso, idade, sexo, altura, creatinina', '#/paciente', 'peso idade creatinina');
     return (INDICE = it);
   }
@@ -1255,7 +1279,6 @@
       <details class="acc"><summary>Sempre, em qualquer foco</summary><div>${ul(['Culturas antes da 1ª dose, sem atrasá-la.', 'Reavalie em 48–72 h: descalone pela cultura, troque para VO e marque o dia de parar na prescrição.', 'Ajuste à função renal e confira interações (varfarina, QT longo, anticonvulsivantes).', 'Alergia a penicilina relatada: pergunte qual reação. Exantema antigo e tardio raramente contraindica cefalosporina.'])}</div></details>`;
   };
   function atbFoco(app, f) {
-    const chave = 'pcm.atb.' + f.id;
     const linha = (t, v) => v ? `<div class="atbl"><dt>${t}</dt><dd>${v}</dd></div>` : '';
     app.innerHTML = `<a class="back" href="#/atb">‹ Antibiótico por foco</a>
       <section class="card"><p class="small mut grupo-tag">Antibiótico por foco</p><h2>${f.titulo}</h2><p class="lede" style="margin:0">${f.resumo}</p></section>
@@ -1263,15 +1286,67 @@
         ${linha('1ª escolha', c.primeira)}${linha('Alergia a betalactâmico', c.alergia)}${linha('Duração', c.duracao)}${linha('Passar para VO', c.vo)}
       </dl>${c.obs ? ul(c.obs).replace('<ul>', '<ul class="list small">') : ''}</section>`).join('')}
       ${f.sempre ? st('atencao', ul(f.sempre), 'Não esqueça') : ''}
-      <section class="card"><h3>Padrão do meu hospital</h3><p class="small mut">Escreva o que a CCIH do seu serviço recomenda para este foco. Fica só neste aparelho.</p>
-        <label class="f"><span class="sr">Padrão do hospital</span><textarea class="ta" id="atbnota" placeholder="ex.: PAC: ceftriaxona + claritromicina; ESBL alto na UTI 3"></textarea></label></section>
+      ${notaHospital('atb-' + f.id)}
       <section class="card"><h3>Ver também</h3><p class="ver"><a href="#/doses">Doses e ajuste renal</a><a href="#/escores/renal">Função renal</a><a href="#/soro/atb">Infusão estendida</a><a href="#/condutas/choque-sepse">Sepse</a></p></section>
       ${IA_URL ? `<div class="tiles" style="margin-bottom:12px">${iaCard('antibiótico para ' + f.titulo)}</div>` : ''}
       <p class="small mut ref"><b>Base:</b> ${esc(f.ref)}</p>`;
-    const ta = $('#atbnota', app);
-    ta.value = load(chave, '');
-    ta.addEventListener('input', () => save(chave, ta.value));
+    bindNotas(app);
   }
+
+  /* ================================================================
+     REVISÃO PELA FUNÇÃO RENAL
+     ================================================================ */
+  SECOES.renal = (app) => {
+    app.innerHTML = `<a class="back" href="#/visita">‹ Visita</a>
+      <section class="card" id="rr">
+        <h2>Revisão pela função renal</h2>
+        <p class="lede">Com a creatinina de hoje, o app mostra o que precisa mudar de dose. Vale para adulto, fora de diálise e com função renal estável; na lesão renal aguda, a creatinina atrasa em relação ao rim.</p>
+        <div class="grid">
+          ${inp('cr', 'Creatinina', 'mg/dL', { pac: 'cr' })}
+          ${inp('idade', 'Idade', 'anos', { pac: 'idade' })}
+          ${inp('peso', 'Peso', 'kg', { pac: 'peso' })}
+          ${sel('sexo', 'Sexo', [['', '—'], ['F', 'Feminino'], ['M', 'Masculino']], { pac: 'sexo' })}
+        </div>
+        <div class="res" data-out></div>
+      </section>`;
+    montaFicha($('#rr', app), 'revrenal', (r) => {
+      const cr = N(r, 'cr'), idade = N(r, 'idade'), peso = N(r, 'peso'), sexo = V(r, 'sexo');
+      if (!okn(cr) || !okn(idade) || !okn(peso) || !sexo) return falta('Preencha creatinina, idade, peso e sexo. O que estiver em Paciente já vem preenchido.');
+      const cg = C.cockcroftGault(idade, peso, cr, sexo);
+      const epi = C.ckdEpi2021(cr, idade, sexo);
+      const out = [];
+      out.push(kv([
+        ['Cockcroft-Gault', fmt(cg, 0) + ' mL/min'],
+        ['CKD-EPI 2021', fmt(epi, 0) + ' mL/min/1,73 m²']
+      ]));
+      out.push(st('info', 'As faixas de ajuste de bula são de <b>clearance de creatinina</b>, então a lista abaixo usa o Cockcroft-Gault. O CKD-EPI serve para estadiar a doença renal crônica, não para dosar.'));
+      const ajustar = [], iguais = [];
+      DS.MEDS.forEach((m) => {
+        const faixas = m.renal || [];
+        const i = C.escolheFaixa(faixas, cg);
+        const normal = C.faixaNormal(faixas);
+        if (i < 0) { iguais.push([m, faixas[0] ? faixas[0][0] : '—', faixas[0] ? faixas[0][1] : '']); return; }
+        (i !== normal ? ajustar : iguais).push([m, faixas[i][0], faixas[i][1]]);
+      });
+      const linhas = (lista) => {
+        const classes = [];
+        lista.forEach(([m]) => { if (!classes.includes(m.classe)) classes.push(m.classe); });
+        return classes.map((cl) => `<h3>${cl}</h3><ul class="list">` +
+          lista.filter(([m]) => m.classe === cl).map(([m, f, t]) => `<li><b>${esc(m.nome)}</b> <span class="faixa">${esc(f)} mL/min</span><br>${t}</li>`).join('') + '</ul>').join('');
+      };
+      out.push(`<section class="card">
+        <h2>Ajustar nesta função renal <span class="cont">${ajustar.length}</span></h2>
+        ${ajustar.length ? linhas(ajustar) : '<p class="mut">Nenhum dos medicamentos da lista muda de dose com este clearance.</p>'}
+      </section>`);
+      out.push(`<details class="acc"><summary>Sem mudança neste clearance (${iguais.length})</summary><div>${linhas(iguais)}</div></details>`);
+      out.push(st('atencao', ul([
+        `Esta é a lista do app (${DS.MEDS.length} itens), não a prescrição do paciente: confira o que está prescrito de verdade.`,
+        'Diálise, lesão renal aguda, obesidade e caquexia mudam tudo: nesses casos, fale com a farmácia.',
+        'Nefrotóxicos para rever junto: AINE, contraste, aminoglicosídeo, vancomicina, iECA/BRA com volume baixo.'
+      ]), 'Antes de usar'));
+      return out.join('');
+    });
+  };
 
   SECOES.paciente = (app) => {
     app.innerHTML = `<section class="card">
@@ -1542,7 +1617,7 @@
         'Vigie congestão durante a hidratação em IC: pare ao primeiro sinal.',
         'N-acetilcisteína, bicarbonato e furosemida profilática não previnem nefropatia por contraste.'
       ];
-      if (metf) notas.unshift('Metformina: suspenda no dia do exame e por 48 h depois se TFG < 30 ou se houver lesão renal aguda; retome com a creatinina conferida.');
+      if (metf) notas.unshift('Metformina: suspenda no dia do exame e por 48 h depois se TFG 30–60, se o contraste for intra-arterial, ou se houver lesão renal aguda, hepatopatia, etilismo ou IC; retome com a creatinina conferida.');
       out.push(st('info', ul(notas)));
       return out.join('');
     });
