@@ -122,7 +122,7 @@
     ],
     rx: 'Exacerbação de DPOC, pH 7,33, pCO₂ 58:\nO₂ por cateter nasal 1–2 L/min, alvo SpO₂ 88–92%\nVNI: BiPAP IPAP 14 / EPAP 5, reavaliar gasometria em 1 h\nSalbutamol spray 100 µg, 6 jatos com espaçador 4/4 h\nBrometo de ipratrópio 6 jatos com espaçador 6/6 h\nPrednisona 40 mg VO 1x/dia por 5 dias\nAmoxicilina + clavulanato 875/125 mg VO 12/12 h por 5 dias (escarro purulento)\nEnoxaparina 40 mg SC 1x/dia',
     alarme: ['pH < 7,25, rebaixamento, FR caindo com esforço mantido, SpO₂ < 88% com VNI, instabilidade.'],
-    ref: 'GOLD 2025 Global Strategy for COPD.'
+    ref: 'GOLD 2026 Global Strategy for COPD.'
   },
   {
     id: 'dm', titulo: 'Diabetes no internado',

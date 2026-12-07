@@ -186,8 +186,6 @@ h2.grupo{font-size:17px;margin:18px 0 8px;color:var(--mut);text-transform:upperc
 .brand h1{white-space:nowrap}
 @media (max-width:440px){ .brand h1{display:none} .top .wrap{gap:4px} }
 .tile .tipo{font:600 11px var(--f-m);text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
-.tiles.chamados{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
-.tiles.chamados .tile{min-height:60px}
 dl.atb{margin:0;display:grid;gap:8px}
 .atbl{background:var(--soft);border-radius:10px;padding:8px 10px}
 .atbl dt{font:600 11.5px var(--f-m);text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
@@ -195,15 +193,6 @@ dl.atb{margin:0;display:grid;gap:8px}
 .atbl:first-child{background:color-mix(in srgb,var(--acc) 12%,var(--card))}
 .ta{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.4 var(--f-b);padding:9px 10px;min-height:56px;resize:vertical}
 .ta:focus{outline:none;border-color:var(--acc)}
-ol.passos{margin:0;padding-left:1.3em}
-ol.passos li{margin:6px 0}
-.card.fone{border-left:5px solid var(--acc)}
-.leito{display:grid;gap:10px;border-left:5px solid var(--ok)}
-.leito.atencao{border-left-color:var(--warn)}
-.leito.grave{border-left-color:var(--bad)}
-.lhead{display:flex;gap:10px;align-items:end}
-.lhead .f{flex:1}
-.acoes{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 @media print{.top,.nav{display:none}main.wrap{padding:0}}
 </style>
 </head>
@@ -242,7 +231,6 @@ ol.passos li{margin:6px 0}
 <script src="doses.js"></script>
 <script src="protocolos.js"></script>
 <script src="antibioticos.js"></script>
-<script src="chamados.js"></script>
 <script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

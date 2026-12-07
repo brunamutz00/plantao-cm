@@ -37,10 +37,10 @@
   },
   {
     nome: 'Vancomicina', classe: 'Antimicrobianos', busca: 'mrsa glicopeptideo vanco nivel',
-    dose: 'Ataque 25–30 mg/kg (grave); manutenção 15–20 mg/kg 8/8–12/12 h',
+    dose: 'Ataque 20–35 mg/kg no grave (peso real, máx. 3 g); manutenção 15–20 mg/kg 8/8–12/12 h',
     renal: [['> 50', '15–20 mg/kg 12/12 h'], ['20–49', '15 mg/kg 24/24 h'], ['< 20', 'Dose única e repetir conforme nível sérico']],
     ev: { diluente: 'SF 0,9% ou SG 5%', volume: 'pelo menos 250 mL (máx. 5 mg/mL)', tempo: 'mínimo 60 min; 1 g por hora de infusão' },
-    obs: ['Nível de vale antes da 4ª ou 5ª dose: alvo 15–20 µg/mL (ou AUC 400–600 onde houver cálculo).', 'Infusão rápida causa a síndrome do homem vermelho: reduza a velocidade e dê anti-histamínico.', 'VO (125 mg 6/6 h) só para C. difficile: não é absorvida.']
+    obs: ['Monitorização: o consenso de 2020 prefere <b>AUC 400–600</b> ao nível de vale, que se associou a mais nefrotoxicidade. Sem cálculo de AUC no serviço, use o vale antes da 4ª ou 5ª dose, alvo 15–20 µg/mL.', 'Infusão rápida causa a síndrome do homem vermelho: reduza a velocidade e dê anti-histamínico.', 'VO (125 mg 6/6 h) só para C. difficile: não é absorvida.']
   },
   {
     nome: 'Ampicilina-sulbactam', classe: 'Antimicrobianos', busca: 'unasyn aspirativa',

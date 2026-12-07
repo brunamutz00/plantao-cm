@@ -84,7 +84,9 @@
         'Hipotensão ou lactato ≥ 4: cristaloide 30 mL/kg nas primeiras 3 h, preferindo solução balanceada (Ringer lactato), em alíquotas de 500 mL com reavaliação (ausculta, SpO₂, POCUS).',
         '<b>Noradrenalina</b> se PAM < 65 apesar do volume (ou durante, se muito baixa). Pode começar em veia periférica calibrosa enquanto se obtém acesso central. Início 0,05–0,1 µg/kg/min, na diluição do serviço.',
         'Noradrenalina ≥ 0,25 µg/kg/min por ≥ 4 h: hidrocortisona 50 mg EV 6/6 h.',
-        'Repita o lactato em 2–4 h se inicial > 2. Controle do foco (drenar abscesso, retirar cateter infectado, desobstruir via urinária).'
+        'Repita o lactato em 2–4 h se inicial > 2. Controle do foco (drenar abscesso, retirar cateter infectado, desobstruir via urinária).',
+        'Betalactâmico em <b>infusão prolongada ou contínua</b> depois da dose de ataque (recomendado na diretriz de 2026): ver Cálculos › Soro e protocolos › Antibiótico estendido.',
+        'Passada a fase de ressuscitação, com sinais de sobrecarga: <b>retire volume</b> com diurético. Reavalie a cada alíquota, com ausculta, SpO₂ e POCUS, para não encharcar.'
       ]],
       ['Anafilaxia', [
         '<b>Adrenalina 0,5 mg IM</b> (1 mg/mL: 0,5 mL) no vasto lateral da coxa; repita a cada 5–15 min se necessário.',
@@ -97,7 +99,7 @@
     ],
     rx: 'Choque séptico, 70 kg:\nHemoculturas 2 pares + lactato agora\nAntibiótico conforme foco, primeira dose em até 1 h\nRinger lactato 500 mL EV rápido; repetir até 2.100 mL (30 mL/kg) em 3 h, reavaliando a cada alíquota\nNoradrenalina EV contínua na diluição do serviço, iniciar 0,1 µg/kg/min, titular para PAM ≥ 65\nSonda vesical; diurese horária\nLactato de controle em 2 h',
     alarme: ['Choque, lactato ≥ 4, necessidade de vasopressor, rebaixamento, insuficiência respiratória: UTI.'],
-    ref: 'Evans L et al. Surviving Sepsis Campaign 2021. World Allergy Organization Anaphylaxis Guidance 2020.'
+    ref: 'Surviving Sepsis Campaign International Guidelines 2026 (atualiza Evans L et al., 2021). World Allergy Organization Anaphylaxis Guidance 2020.'
   },
   {
     id: 'rebaixamento', grupo: 'graves', titulo: 'Rebaixamento do nível de consciência',
@@ -189,7 +191,8 @@
         '<b>Potássio antes da insulina</b>: K < 3,5 → reponha e adie a insulina; K 3,5–5,0 → 20–30 mEq de KCl em cada litro de soro (alvo 4–5); K > 5,0 → sem K, dose a cada 2 h.',
         '<b>Insulina regular EV contínua 0,1 UI/kg/h</b> (preparo: 100 UI em 100 mL de SF = 1 UI/mL). Alvo de queda da glicemia de 50–75 mg/dL/h.',
         'Glicemia < 250: acrescente SG 5% (com NaCl 0,45%) e reduza a insulina para 0,02–0,05 UI/kg/h. Não desligue a insulina antes de a acidose resolver.',
-        'Resolução: pH > 7,3, HCO₃ ≥ 15–18 e ânion gap normal (ou cetonemia < 0,6). Bicarbonato só se pH < 7,0.',
+        'Resolução: cetonemia (β-hidroxibutirato) &lt; 0,6 mmol/L <b>ou</b> pH ≥ 7,3 com HCO₃ ≥ 18. Onde não há cetonemia, use o ânion gap normalizado.',
+        '<b>Bicarbonato não é mais recomendado</b>, nem com pH &lt; 7,0 (consenso ADA/EASD 2024): não melhora desfecho e atrasa a queda da cetonemia. Se o serviço ainda usa, é decisão caso a caso em acidose extrema.',
         'Transição: insulina basal SC 1–2 h antes de desligar a bomba (ou basal desde o início), depois basal-bolus.',
         'HGT de 1/1 h; Na, K e gasometria venosa a cada 2–4 h.'
       ]],
@@ -573,7 +576,9 @@
     busca: 'transfusão hemácias concentrado plaquetas plasma crioprecipitado reação transfusional',
     secoes: [
       ['Hemácias (estratégia restritiva)', [
-        'Hb < 7 g/dL na maioria. Hb < 8 se coronariopatia, SCA, cirurgia ortopédica ou cardíaca, ou sintomas de anemia.',
+        'Hb &lt; 7 g/dL na maioria dos internados estáveis.',
+        '<b>Infarto agudo do miocárdio: mudou.</b> A diretriz da AABB de 2025 passou a sugerir estratégia liberal, transfundindo com Hb &lt; 10 g/dL (antes era 8). Baseia-se nos estudos MINT e REALITY; é recomendação condicional, de certeza baixa.',
+        'Hb &lt; 8 g/dL nas demais: coronariopatia crônica, cirurgia ortopédica ou cardíaca, ou sintomas de anemia.',
         'Sangramento ativo ou instabilidade: guie pela clínica, não pela Hb.',
         'Paciente estável: 1 bolsa e reavalie (cada bolsa sobe ~1 g/dL). Cada bolsa em até 4 h (habitualmente 1–2 h); em IC, mais devagar, com furosemida se necessário.'
       ]],
@@ -593,7 +598,7 @@
     ],
     rx: 'Anemia sintomática, Hb 6,4, estável:\nConcentrado de hemácias 1 unidade EV em 2 h\nHb de controle após a bolsa\nSe IC: furosemida 20 mg EV ao fim da bolsa',
     alarme: ['Febre alta, hipotensão, dor lombar, dispneia ou hipoxemia durante ou até 6 h após a transfusão.'],
-    ref: 'Carson JL et al. AABB International Guidelines for RBC Transfusion. JAMA 2023. Kaufman RM et al. AABB Platelet Transfusion. Ann Intern Med 2015.'
+    ref: 'Carson JL et al. AABB International Guidelines for RBC Transfusion. JAMA 2023. Carson JL et al. Red Cell Transfusion in Acute Myocardial Infarction: AABB International Clinical Practice Guidelines. Ann Intern Med 2025. Kaufman RM et al. AABB Platelet Transfusion. Ann Intern Med 2015.'
   }
   ];
 

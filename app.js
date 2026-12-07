@@ -10,7 +10,6 @@
   const DS = window.Doses;
   const PR = window.Protocolos;
   const ATB = window.Antibioticos;
-  const CH = window.Chamados;
   // Página de IA no claude.ai (usa a assinatura de quem abre; nada passa por este app)
   const IA_URL = 'https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr';
 
@@ -175,7 +174,7 @@
     const h = (location.hash || '#/condutas').slice(2).split('/');
     const sec = SECOES[h[0]] ? h[0] : 'condutas';
     const aba = EXAMES.some(([k]) => k === sec) ? 'exames' : (sec === 'doses' || sec === 'soro') ? 'escores'
-      : (sec === 'atb' || sec === 'chamado' || sec === 'busca') ? 'condutas' : sec === 'passagem' ? 'doencas' : sec;
+      : (sec === 'atb' || sec === 'busca') ? 'condutas' : sec;
     $$('.nav a').forEach((a) => { if (a.dataset.sec === aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const chip = $('#pacbtn'); if (chip) chip.setAttribute('aria-current', sec === 'paciente' ? 'page' : 'false');
     // cada tela ganha um contêiner novo: os ouvintes da tela anterior morrem com ela
@@ -568,13 +567,14 @@
       const linhas = [];
       passos.push(['Confirme e monitorize', 'Repita o K⁺ se suspeita de hemólise (sem atrasar o tratamento se o ECG estiver alterado). ECG de 12 derivações e monitor cardíaco.']);
       if (ecg || k >= 6.5) {
-        passos.push(['Estabilize a membrana', 'Gluconato de cálcio 10% 30 mL EV em 5–10 min. Repita se o ECG não melhorar em 5–10 min. Dura 30–60 min.']);
+        passos.push(['Estabilize a membrana', 'Gluconato de cálcio 10% 30 mL EV em 5–10 min. Repita se o ECG não melhorar em 5–10 min. Dura 30–60 min. A revisão do ILCOR de 2025 rebaixou a certeza da evidência do cálcio, mas ele segue indicado com ECG alterado.']);
         linhas.push('Gluconato de cálcio 10% 30 mL EV em 5–10 min, com monitor (repetir se ECG persistir alterado).');
       }
       if (grau !== 'leve') {
         const semGlic = okn(glic) && glic >= 250;
-        passos.push(['Desloque o K⁺ para dentro', semGlic ? 'Insulina regular 10 UI EV (glicemia ≥ 250: sem glicose). Glicemia capilar de 1/1 h por 6 h.' : 'Insulina regular 10 UI EV + glicose 50% 50 mL (25 g) EV em 15 min. Glicemia capilar de 1/1 h por 6 h. Reduz K⁺ ~0,6–1,0 em 1 h.']);
-        linhas.push(semGlic ? 'Insulina regular 10 UI EV em bolus. Glicemia capilar 1/1 h por 6 h.' : 'Insulina regular 10 UI + glicose 50% 50 mL (25 g) EV em 15 min.\nGlicemia capilar 1/1 h por 6 h' + (K(r, 'drc') ? '; DRC: considere SG 10% 50 mL/h por 5 h (risco de hipoglicemia tardia).' : '.'));
+          const hipoRisco = (okn(glic) && glic < 126) || K(r, 'drc');
+        passos.push(['Desloque o K⁺ para dentro', semGlic ? 'Insulina regular 10 UI EV (glicemia ≥ 250: sem glicose). Glicemia capilar de 1/1 h por 6 h.' : 'Insulina regular 10 UI EV + glicose 50% 50 mL (25 g) EV em 15 min. Glicemia capilar de 1/1 h por 6 h. Reduz K⁺ ~0,6–1,0 em 1 h.' + (hipoRisco ? ' <b>Glicemia baixa antes da dose, ou DRC: deixe SG 10% 500 mL a 100 mL/h por 5 h</b>, pela hipoglicemia tardia.' : '')]);
+        linhas.push(semGlic ? 'Insulina regular 10 UI EV em bolus. Glicemia capilar 1/1 h por 6 h.' : 'Insulina regular 10 UI + glicose 50% 50 mL (25 g) EV em 15 min.\nGlicemia capilar 1/1 h por 6 h' + (hipoRisco ? '\nSG 10% 500 mL EV a 100 mL/h por 5 h (hipoglicemia tardia)' : '') + '.');
         passos.push(['Adjuvante', 'Salbutamol 10–20 mg por nebulização (efeito aditivo à insulina; cuidado com taquiarritmia e coronariopatia).']);
         linhas.push('Salbutamol 10–20 mg (solução 5 mg/mL: 2–4 mL) + SF 0,9% 3 mL por nebulização.');
         if (K(r, 'acid')) { passos.push(['Se acidose metabólica', 'Bicarbonato de sódio 8,4% 100 mL EV em 30 min. Pouco efeito isolado; útil com acidose e função renal.']); linhas.push('Bicarbonato de sódio 8,4% 100 mL EV em 30 min (acidose metabólica).'); }
@@ -1144,8 +1144,7 @@
           : `<p class="mut">Nada encontrado para “${esc(BUSCA)}”.</p>${IA_URL ? `<div class="tiles">${iaCard()}</div>` : ''}`;
         return;
       }
-      lista.innerHTML = `<h2 class="grupo">Chamado da enfermagem</h2><div class="tiles chamados">${CH.CHAMADOS.map((x) => `<a class="tile destaque" href="#/chamado/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>` +
-        atalhosHtml() +
+      lista.innerHTML = atalhosHtml() +
         Object.keys(CD.GRUPOS).map((g) => `<h2 class="grupo">${CD.GRUPOS[g]}</h2><div class="tiles">${CD.CONDUTAS.filter((x) => x.grupo === g).map(condTile).join('')}</div>`).join('') +
         (IA_URL ? `<h2 class="grupo">Dúvida fora da lista</h2><div class="tiles">${iaCard()}</div>` : '') +
         `<p class="small mut" style="margin-top:14px">Conteúdo próprio, escrito a partir de diretrizes publicadas (referência em cada tema). Adulto, sem gestação. Confira com o protocolo do serviço.</p>`;
@@ -1192,7 +1191,7 @@
     const d = sub[0] && DO.DOENCAS.find((x) => x.id === sub[0]);
     if (d) return temaDetalhe(app, d, '#/doencas', 'Enfermaria', 'Doença crônica na enfermaria');
     app.innerHTML = `<h2 class="grupo">Rotinas do dia</h2>
-      <div class="tiles"><a class="tile destaque" href="#/passagem"><b>Passagem de plantão</b><small>Prévia · leitos, pendências e texto pronto para copiar</small></a>${RT.ROTINAS.map((x) => `<a class="tile destaque" href="#/doencas/${x.id}"><b>${x.titulo} ✓</b><small>${x.resumo}</small></a>`).join('')}</div>
+      <div class="tiles">${RT.ROTINAS.map((x) => `<a class="tile destaque" href="#/doencas/${x.id}"><b>${x.titulo} ✓</b><small>${x.resumo}</small></a>`).join('')}</div>
       <h2 class="grupo">Doenças prevalentes</h2>
       <div class="tiles">${DO.DOENCAS.map((x) => `<a class="tile" href="#/doencas/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>
       <p class="small mut" style="margin-top:14px">Conteúdo próprio, escrito a partir de diretrizes publicadas (referência em cada tema). Adulto, sem gestação. Confira com o protocolo do serviço.</p>`;
@@ -1216,7 +1215,6 @@
     const it = [];
     const add = (tipo, t, d, h, alvo, dose) => it.push({ tipo, t, d, h, dose, a: semAcento(t), b: semAcento(semTag([d, alvo || ''].join(' '))) });
     const secoes = (x) => (x.secoes || []).map(([t, i]) => t + ' ' + i.join(' ')).join(' ');
-    CH.CHAMADOS.forEach((x) => add('Chamado', x.titulo, x.resumo, '#/chamado/' + x.id, x.telefone.concat(x.chegar).join(' ')));
     CD.CONDUTAS.filter((x) => x.id !== 'antibioticos').forEach((x) => add('Conduta', x.titulo, x.resumo, '#/condutas/' + x.id, x.busca + ' ' + secoes(x)));
     ATB.FOCOS.forEach((x) => add('Antibiótico', x.titulo, x.resumo, '#/atb/' + x.id, 'antibiotico atb ' + x.busca + ' ' + x.cenarios.map((c) => [c.nome, c.primeira, c.alergia, c.vo].join(' ')).join(' ')));
     DO.DOENCAS.forEach((x) => add('Doença', x.titulo, x.resumo, '#/doencas/' + x.id, (x.busca || '') + ' ' + secoes(x)));
@@ -1226,7 +1224,6 @@
     SORO_SUB.forEach(([k, t]) => add('Soro', t, 'Soro e protocolos', '#/soro/' + k, 'soro hidratacao protocolo preparo'));
     EXAMES.forEach(([k, t]) => add('Exame', t, 'Interpretação passo a passo', '#/' + k, 'exame interpretacao'));
     DS.MEDS.forEach((m) => add('Dose', m.nome, m.classe, '#/doses', [m.busca || '', m.dose, (m.renal || []).length ? 'renal ajuste ' + m.renal.map((r) => r.join(' ')).join(' ') : '', m.ev ? 'ev diluicao ' + Object.values(m.ev).join(' ') : ''].join(' '), m.nome));
-    add('Enfermaria', 'Passagem de plantão', 'Leitos, pendências e texto para copiar', '#/passagem', 'passagem plantao pendencias leito');
     add('Paciente', 'Dados do paciente', 'Peso, idade, sexo, altura, creatinina', '#/paciente', 'peso idade creatinina');
     return (INDICE = it);
   }
@@ -1274,81 +1271,6 @@
     const ta = $('#atbnota', app);
     ta.value = load(chave, '');
     ta.addEventListener('input', () => save(chave, ta.value));
-  }
-
-  /* ================================================================
-     CHAMADO DA ENFERMAGEM
-     ================================================================ */
-  SECOES.chamado = (app, sub) => {
-    const c = CH.CHAMADOS.find((x) => x.id === sub[0]);
-    if (!c) { location.hash = '#/condutas'; return; }
-    app.innerHTML = `<a class="back" href="#/condutas">‹ Condutas</a>
-      <section class="card"><p class="small mut grupo-tag">Chamado da enfermagem</p><h2>${c.titulo}</h2><p class="lede" style="margin:0">${c.resumo}</p></section>
-      <section class="card fone"><h3>Pelo telefone, antes de ir</h3><ol class="passos">${c.telefone.map((t) => `<li>${t}</li>`).join('')}</ol></section>
-      <section class="card"><h3>Ao chegar, veja</h3><ol class="passos">${c.chegar.map((t) => `<li>${t}</li>`).join('')}</ol></section>
-      <section class="card"><h3>Conduta completa</h3><p class="ver">${c.ver.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</p></section>
-      ${IA_URL ? `<div class="tiles" style="margin-bottom:12px">${iaCard('chamado da enfermagem: ' + c.titulo.toLowerCase())}</div>` : ''}`;
-  };
-
-  /* ================================================================
-     PASSAGEM DE PLANTÃO (prévia)
-     ================================================================ */
-  const ESTADOS = [['grave', 'Instável'], ['atencao', 'Vigiar'], ['estavel', 'Estável']];
-  SECOES.passagem = (app) => {
-    let L = load('pcm.passagem', []);
-    const guarda = () => save('pcm.passagem', L);
-    const leitoHtml = (x, i) => `<section class="card leito ${x.estado || 'estavel'}" data-i="${i}">
-        <div class="lhead"><label class="f"><span>Leito</span><span class="in"><input data-k="leito" value="${esc(x.leito || '')}" placeholder="ex.: 12B" autocomplete="off" inputmode="text"></span></label>
-          <button class="btn ghost sm" type="button" data-tira>Tirar</button></div>
-        <div class="radios" role="radiogroup" aria-label="Estado">${ESTADOS.map(([v, t]) => `<label><input type="radio" name="est${i}" data-k="estado" value="${v}" ${ (x.estado || 'estavel') === v ? 'checked' : ''}>${t}</label>`).join('')}</div>
-        <label class="f"><span>Quadro em uma linha</span><textarea class="ta" data-k="quadro" rows="2" placeholder="ex.: 78 a, PAC D3 de ceftriaxona, melhorando; DM2, IC">${esc(x.quadro || '')}</textarea></label>
-        <label class="f"><span>Pendências (uma por linha)</span><textarea class="ta" data-k="pend" rows="3" placeholder="ex.: ver K das 22 h&#10;hemocultura pendente">${esc(x.pend || '')}</textarea></label>
-        <label class="f"><span>Se… então…</span><textarea class="ta" data-k="se" rows="2" placeholder="ex.: se febre, colher hemocultura e trocar para cefepima">${esc(x.se || '')}</textarea></label>
-      </section>`;
-    const desenha = () => {
-      app.innerHTML = `<section class="card"><p class="small mut grupo-tag">Prévia</p><h2>Passagem de plantão</h2>
-          <p class="lede">Um cartão por leito. No fim, gere o texto e cole onde a equipe passa o plantão.</p>
-          ${st('atencao', 'Só leito e quadro clínico: <b>sem nome, prontuário ou data de nascimento</b>. Fica só neste aparelho. Apague ao sair do plantão.', 'Sem identificação')}</section>
-        <div id="leitos">${L.map(leitoHtml).join('')}</div>
-        <p class="acoes"><button class="btn" type="button" id="maisleito">+ Leito</button><button class="btn" type="button" id="gerar" ${L.length ? '' : 'disabled'}>Gerar passagem</button><button class="btn ghost" type="button" id="apaga" ${L.length ? '' : 'disabled'}>Apagar tudo</button></p>
-        <div id="saida"></div>`;
-      $('#maisleito', app).addEventListener('click', () => { L.push({ estado: 'estavel' }); guarda(); desenha(); const ult = $$('.leito input[data-k="leito"]', app).pop(); if (ult) ult.focus(); });
-      $('#gerar', app).addEventListener('click', () => { $('#saida', app).innerHTML = rx(textoPassagem(L), 'Passagem para copiar'); });
-      const apaga = $('#apaga', app);
-      apaga.addEventListener('click', () => {
-        if (apaga.dataset.conf) { L = []; guarda(); desenha(); toast('Apagado'); return; }
-        apaga.dataset.conf = '1'; apaga.textContent = 'Toque de novo para apagar';
-        setTimeout(() => { if (apaga.isConnected) { delete apaga.dataset.conf; apaga.textContent = 'Apagar tudo'; } }, 3000);
-      });
-      const box = $('#leitos', app);
-      const muda = (e) => {
-        const card = e.target.closest('[data-i]'), k = e.target.dataset.k;
-        if (!card || !k) return;
-        const i = +card.dataset.i;
-        L[i][k] = e.target.value; guarda();
-        if (k === 'estado') { card.classList.remove('grave', 'atencao', 'estavel'); card.classList.add(e.target.value); }
-      };
-      box.addEventListener('input', muda);
-      box.addEventListener('change', muda);
-      box.addEventListener('click', (e) => {
-        if (!e.target.closest('[data-tira]')) return;
-        L.splice(+e.target.closest('[data-i]').dataset.i, 1); guarda(); desenha();
-      });
-    };
-    desenha();
-  };
-  function textoPassagem(L) {
-    const agora = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    const ordem = { grave: 0, atencao: 1, estavel: 2 };
-    const nome = Object.fromEntries(ESTADOS);
-    const blocos = L.slice().sort((a, b) => (ordem[a.estado] ?? 2) - (ordem[b.estado] ?? 2)).map((x) => {
-      const pend = String(x.pend || '').split('\n').map((t) => t.trim()).filter(Boolean);
-      return [`LEITO ${String(x.leito || '?').trim().toUpperCase()} · ${(nome[x.estado] || 'Estável').toUpperCase()}`,
-        x.quadro ? String(x.quadro).trim() : '',
-        pend.length ? 'Pendências:\n' + pend.map((t) => '- ' + t).join('\n') : 'Sem pendências.',
-        x.se ? 'Plano se piorar: ' + String(x.se).trim() : ''].filter(Boolean).join('\n');
-    });
-    return `PASSAGEM DE PLANTÃO · ${agora}\n${L.length} leito(s)\n\n` + blocos.join('\n\n');
   }
 
   SECOES.paciente = (app) => {
@@ -1685,19 +1607,22 @@
         <h3 style="margin-top:12px">Fontes</h3>
         <ul class="list small">
           <li>Kardalas E et al. Hypokalemia: a clinical update. Endocr Connect 2018.</li>
-          <li>UK Kidney Association. Clinical Practice Guidelines: Treatment of Acute Hyperkalaemia in Adults, 2023.</li>
+          <li>UK Kidney Association. Clinical Practice Guideline: Management of Hyperkalaemia in Adults, atualização de julho de 2026.</li>
           <li>Spasovski G et al. Clinical practice guideline on diagnosis and treatment of hyponatraemia. Eur J Endocrinol 2014.</li>
           <li>Verbalis JG et al. Diagnosis, evaluation, and treatment of hyponatremia: expert panel recommendations. Am J Med 2013.</li>
           <li>Adrogué HJ, Madias NE. Hyponatremia; Hypernatremia. N Engl J Med 2000.</li>
           <li>Berend K, de Vries APJ, Gans ROB. Physiological approach to assessment of acid–base disturbances. N Engl J Med 2014.</li>
           <li>Thygesen K et al. Fourth Universal Definition of Myocardial Infarction, 2018. Smith SW et al. Modified Sgarbossa criteria. Ann Emerg Med 2012.</li>
           <li>Bogossian H et al. New formula for evaluation of the QT interval in patients with left bundle branch block. Heart Rhythm 2014.</li>
-          <li>Royal College of Physicians. National Early Warning Score (NEWS) 2, 2017. Singer M et al. Sepsis-3. JAMA 2016.</li>
+          <li>Royal College of Physicians. National Early Warning Score (NEWS) 2, 2017. Singer M et al. Sepsis-3. JAMA 2016. Surviving Sepsis Campaign International Guidelines 2026.</li>
           <li>Lim WS et al. CURB-65. Thorax 2003. Wells PS et al. Thromb Haemost 2000; N Engl J Med 2003.</li>
           <li>Van Gelder IC et al. 2024 ESC Guidelines for the management of atrial fibrillation. Pisters R et al. HAS-BLED. Chest 2010.</li>
           <li>Pugh RN et al. Br J Surg 1973. Kim WR et al. MELD-Na. N Engl J Med 2008.</li>
           <li>Inker LA et al. CKD-EPI 2021. N Engl J Med 2021. Cockcroft DW, Gault MH. Nephron 1976.</li>
           <li>Dowell D et al. CDC Clinical Practice Guideline for Prescribing Opioids for Pain, 2022.</li>
+          <li>Carson JL et al. Red Cell Transfusion in Acute Myocardial Infarction: AABB International Clinical Practice Guidelines. Ann Intern Med 2025.</li>
+          <li>Umpierrez GE et al. Hyperglycemic Crises in Adults With Diabetes: ADA/EASD/AACE/JBDS Consensus Report, 2024.</li>
+          <li>Rybak MJ et al. Therapeutic Monitoring of Vancomycin: ASHP/IDSA/PIDS/SIDP Revised Consensus Guideline, 2020.</li>
         </ul>
       </section>`;
     $$('input[name="tema"]', app).forEach((i) => i.addEventListener('change', () => { save('pcm.tema', i.value); aplicaTema(); }));
