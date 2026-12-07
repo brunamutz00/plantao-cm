@@ -201,6 +201,43 @@ t('Condutas: ids únicos, grupo válido, campos obrigatórios', () => {
   for (const g of Object.keys(CD.GRUPOS)) if (!CD.CONDUTAS.some((c) => c.grupo === g)) throw new Error('grupo sem conduta ' + g);
 });
 
+/* Infusões */
+t('Noradrenalina 4 amp de 4 mg em 250 mL: concentração 64 µg/mL', () => {
+  const c = C.concentracao({ massaAmp: 4, ampolas: 4, mlAmp: 4, diluenteMl: 234 });
+  perto(c.volTotal, 250, 0.001); perto(c.porMl * 1000, 64, 0.01);
+});
+t('Noradrenalina 0,1 µg/kg/min, 70 kg, 64 µg/mL = 6,56 mL/h', () => {
+  perto(C.doseParaMlh({ dose: 0.1, unidade: 'mcg/kg/min', peso: 70, concPorMl: 64 / 1000 }), 6.5625, 0.01);
+});
+t('Ida e volta: mL/h -> dose devolve a dose original', () => {
+  const conc = 64 / 1000;
+  const mlh = C.doseParaMlh({ dose: 0.35, unidade: 'mcg/kg/min', peso: 82, concPorMl: conc });
+  perto(C.mlhParaDose({ mlh, unidade: 'mcg/kg/min', peso: 82, concPorMl: conc }), 0.35, 0.0001);
+});
+t('Dobutamina 250 mg em 250 mL = 1.000 µg/mL; 5 µg/kg/min, 60 kg = 18 mL/h', () => {
+  const c = C.concentracao({ massaAmp: 250, ampolas: 1, mlAmp: 20, diluenteMl: 230 });
+  perto(c.porMl * 1000, 1000, 0.01);
+  perto(C.doseParaMlh({ dose: 5, unidade: 'mcg/kg/min', peso: 60, concPorMl: c.porMl }), 18, 0.01);
+});
+t('Nitroglicerina 200 µg/mL, 20 µg/min = 6 mL/h', () => {
+  perto(C.doseParaMlh({ dose: 20, unidade: 'mcg/min', peso: 70, concPorMl: 0.2 }), 6, 0.01);
+});
+t('Insulina 1 UI/mL: 4 UI/h = 4 mL/h', () => {
+  perto(C.doseParaMlh({ dose: 4, unidade: 'UI/h', peso: 70, concPorMl: 1 }), 4, 0.0001);
+});
+t('Heparina 100 UI/mL, 18 UI/kg/h, 80 kg = 14,4 mL/h', () => {
+  perto(C.doseParaMlh({ dose: 18, unidade: 'UI/kg/h', peso: 80, concPorMl: 100 }), 14.4, 0.01);
+});
+t('Vasopressina 0,2 UI/mL, 0,03 UI/min = 9 mL/h', () => {
+  perto(C.doseParaMlh({ dose: 0.03, unidade: 'UI/min', peso: 70, concPorMl: 0.2 }), 9, 0.01);
+});
+t('Midazolam 1 mg/mL, 0,05 mg/kg/h, 70 kg = 3,5 mL/h', () => {
+  perto(C.doseParaMlh({ dose: 0.05, unidade: 'mg/kg/h', peso: 70, concPorMl: 1 }), 3.5, 0.001);
+});
+t('Amiodarona 900 mg em 500 mL (1,8 mg/mL), 37,5 mg/h = 20,8 mL/h', () => {
+  perto(C.doseParaMlh({ dose: 37.5, unidade: 'mg/h', peso: 70, concPorMl: 1.8 }), 20.83, 0.02);
+});
+
 const DOEN = require('../doencas.js');
 t('Doenças: ids únicos e campos obrigatórios', () => {
   const ids = new Set();

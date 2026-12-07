@@ -5,6 +5,7 @@
   const VERSAO = '1.2.0';
   const CD = window.Condutas;
   const DO = window.Doencas;
+  const INF = window.Infusoes;
   // Página de IA no claude.ai (usa a assinatura de quem abre; nada passa por este app)
   const IA_URL = 'https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr';
 
@@ -776,21 +777,22 @@
      ================================================================ */
   const ESC = {};
   const ESC_LISTA = [
-    ['renal', 'Função renal', 'CKD-EPI 2021 e Cockcroft-Gault'],
-    ['correcoes', 'Correções', 'Ca, Na pela glicose, osmolaridade, peso ideal'],
-    ['news2', 'NEWS2', 'Deterioração clínica na enfermaria'],
-    ['qsofa', 'qSOFA', 'Risco em suspeita de infecção'],
-    ['curb65', 'CURB-65', 'Pneumonia comunitária'],
-    ['wellstep', 'Wells TEP', 'Probabilidade pré-teste de TEP'],
-    ['wellstvp', 'Wells TVP', 'Probabilidade pré-teste de TVP'],
-    ['padua', 'Pádua', 'Risco de TEV: profilaxia'],
-    ['chads', 'CHA₂DS₂-VA', 'FA: anticoagulação'],
-    ['hasbled', 'HAS-BLED', 'FA: risco de sangramento'],
-    ['child', 'Child-Pugh', 'Cirrose: gravidade'],
-    ['meld', 'MELD-Na', 'Cirrose: prognóstico'],
-    ['glasgow', 'Glasgow', 'Nível de consciência'],
-    ['cortico', 'Corticoides', 'Equivalência de doses'],
-    ['opioide', 'Opioides', 'Conversão por equivalente de morfina']
+    ['bomba', 'Drogas em bomba', 'µg/kg/min ↔ mL/h, com a diluição do serviço', 'Infusões e doses'],
+    ['renal', 'Função renal', 'CKD-EPI 2021 e Cockcroft-Gault', 'Infusões e doses'],
+    ['correcoes', 'Correções', 'Ca, Na pela glicose, osmolaridade, peso ideal', 'Infusões e doses'],
+    ['news2', 'NEWS2', 'Deterioração clínica na enfermaria', 'Escores'],
+    ['qsofa', 'qSOFA', 'Risco em suspeita de infecção', 'Escores'],
+    ['curb65', 'CURB-65', 'Pneumonia comunitária', 'Escores'],
+    ['wellstep', 'Wells TEP', 'Probabilidade pré-teste de TEP', 'Escores'],
+    ['wellstvp', 'Wells TVP', 'Probabilidade pré-teste de TVP', 'Escores'],
+    ['padua', 'Pádua', 'Risco de TEV: profilaxia', 'Escores'],
+    ['chads', 'CHA₂DS₂-VA', 'FA: anticoagulação', 'Escores'],
+    ['hasbled', 'HAS-BLED', 'FA: risco de sangramento', 'Escores'],
+    ['child', 'Child-Pugh', 'Cirrose: gravidade', 'Escores'],
+    ['meld', 'MELD-Na', 'Cirrose: prognóstico', 'Escores'],
+    ['glasgow', 'Glasgow', 'Nível de consciência', 'Escores'],
+    ['cortico', 'Corticoides', 'Equivalência de doses', 'Conversões'],
+    ['opioide', 'Opioides', 'Conversão por equivalente de morfina', 'Conversões']
   ];
   SECOES.escores = (app, sub) => {
     const id = sub[0];
@@ -800,7 +802,9 @@
       ESC[id]($('.card', app));
       return;
     }
-    app.innerHTML = `<div class="tiles">${ESC_LISTA.map(([k, t, d]) => `<a class="tile" href="#/escores/${k}"><b>${t}</b><small>${d}</small></a>`).join('')}</div>`;
+    const grupos = [];
+    ESC_LISTA.forEach((e) => { const g = e[3] || 'Escores'; if (!grupos.includes(g)) grupos.push(g); });
+    app.innerHTML = grupos.map((g) => `<h2 class="grupo">${g}</h2><div class="tiles">${ESC_LISTA.filter((e) => (e[3] || 'Escores') === g).map(([k, t, d]) => `<a class="tile" href="#/escores/${k}"><b>${t}</b><small>${d}</small></a>`).join('')}</div>`).join('');
   };
   const sexoSel = () => sel('sexo', 'Sexo', [['', '—'], ['F', 'Feminino'], ['M', 'Masculino']], { pac: 'sexo' });
   function ficha(card, chave, formHtml, calcular, lede) {
@@ -808,6 +812,74 @@
     montaFicha(card, chave, calcular);
   }
   const big = (v, u, extra = '') => `<div class="big"><b>${v}</b><span class="u">${u}</span>${extra}</div>`;
+
+  /* ---------- drogas em bomba ---------- */
+  const uDose = (u) => u.replace('mcg', 'µg');
+  ESC.bomba = (c) => {
+    const d0 = INF.DROGAS[0];
+    const grupos = [];
+    INF.DROGAS.forEach((d) => { if (!grupos.includes(d.grupo)) grupos.push(d.grupo); });
+    const opts = `<select id="droga" name="droga">${grupos.map((g) => `<optgroup label="${g}">${INF.DROGAS.filter((d) => d.grupo === g).map((d) => `<option value="${d.id}">${d.nome}</option>`).join('')}</optgroup>`).join('')}</select>`;
+    $('#ef', c).innerHTML = `<p class="lede">Confira a apresentação e a diluição com a farmácia: os campos são editáveis.</p>
+      <label class="f"><span>Droga</span><span class="in">${opts}</span></label>
+      <div class="grid" style="margin-top:8px">
+        ${inp('peso', 'Peso', 'kg', { pac: 'peso' })}
+        ${inp('amassa', 'Massa por ampola', d0.unidadeMassa, { val: d0.massaAmp })}
+        ${inp('aml', 'Volume da ampola', 'mL', { val: d0.mlAmp })}
+        ${inp('namp', 'Ampolas', 'n', { val: d0.ampolas })}
+        ${inp('dil', 'Diluente', 'mL', { val: d0.diluenteMl })}
+      </div>
+      <div class="grid dupla" style="margin-top:8px">
+        ${inp('dose', 'Dose', uDose(d0.unidade), { val: String(d0.usual).replace('.', ',') })}
+        ${inp('mlh', 'ou velocidade', 'mL/h')}
+      </div>`;
+    montaFicha(c, 'e-bomba', (r, ev) => {
+      const id = V(r, 'droga');
+      const d = INF.DROGAS.find((x) => x.id === id) || d0;
+      const alvo = ev && ev.target ? ev.target.id : '';
+      if (alvo === 'droga') {
+        [['amassa', d.massaAmp], ['aml', d.mlAmp], ['namp', d.ampolas], ['dil', d.diluenteMl], ['dose', d.usual]]
+          .forEach(([k, v]) => setVal(r, k, String(v).replace('.', ',')));
+        setVal(r, 'mlh', '');
+      }
+      const um = r.querySelector('#amassa').closest('.in').querySelector('.u');
+      if (um) um.textContent = d.unidadeMassa;
+      const ud = r.querySelector('#dose').closest('.in').querySelector('.u');
+      if (ud) ud.textContent = uDose(d.unidade);
+
+      const peso = N(r, 'peso'), massa = N(r, 'amassa'), mlAmp = N(r, 'aml'), namp = N(r, 'namp'), dil = N(r, 'dil');
+      const precisaPeso = /kg/.test(d.unidade);
+      if (!okn(massa) || !okn(mlAmp) || !okn(namp) || !okn(dil)) return falta('Preencha o preparo da solução.');
+      if (precisaPeso && !okn(peso)) return falta('Para esta droga a dose é por quilo: preencha o peso.');
+      const cc = C.concentracao({ massaAmp: massa, ampolas: namp, mlAmp, diluenteMl: dil });
+      if (!(cc.porMl > 0)) return falta('Volume total inválido.');
+
+      let dose = N(r, 'dose'), mlh = N(r, 'mlh');
+      if (alvo === 'mlh' && okn(mlh)) { dose = C.mlhParaDose({ mlh, unidade: d.unidade, peso, concPorMl: cc.porMl }); setVal(r, 'dose', fmt(dose, 3)); }
+      else if (okn(dose)) { mlh = C.doseParaMlh({ dose, unidade: d.unidade, peso, concPorMl: cc.porMl }); setVal(r, 'mlh', fmt(mlh, 2)); }
+      else return falta('Digite a dose ou a velocidade.');
+
+      const concTxt = d.unidadeMassa === 'UI'
+        ? `${fmt(cc.porMl, 2)} UI/mL`
+        : `${fmt(cc.porMl * 1000, 1)} µg/mL (${fmt(cc.porMl, 3)} mg/mL)`;
+      const concCurta = d.unidadeMassa === 'UI' ? `${fmt(cc.porMl, 2)} UI/mL` : `${fmt(cc.porMl * 1000, 1)} µg/mL`;
+      const horas = mlh > 0 ? cc.volTotal / mlh : NaN;
+      const fora = okn(dose) && (dose < d.min || dose > d.max);
+      const out = [];
+      out.push(`<div class="big"><b>${fmt(mlh, 1)}</b><span class="u">mL/h · ${fmt(dose, 3)} ${uDose(d.unidade)}</span></div>`);
+      out.push(kv([
+        ['Solução', `${fmt(namp, 0)} × ${fmt(massa, 2)} ${d.unidadeMassa} + ${fmt(dil, 0)} mL de ${d.soro}`],
+        ['Volume total', fmt(cc.volTotal, 0) + ' mL'],
+        ['Concentração', concTxt],
+        ['Faixa usual', `${fmt(d.min, 3)}–${fmt(d.max, 2)} ${uDose(d.unidade)}`],
+        ['Bolsa dura', okn(horas) ? (horas >= 1 ? fmt(horas, 1) + ' h' : fmt(horas * 60, 0) + ' min') : '—']
+      ]));
+      if (fora) out.push(st('atencao', `Dose fora da faixa usual (${fmt(d.min, 3)}–${fmt(d.max, 2)} ${uDose(d.unidade)}). Confirme antes de prescrever.`));
+      out.push(rx(`${d.nome}: ${fmt(namp, 0)} ampola(s) de ${fmt(massa, 2)} ${d.unidadeMassa} + ${d.soro} ${fmt(dil, 0)} mL (${concCurta})\nEV em bomba de infusão contínua a ${fmt(mlh, 1)} mL/h = ${fmt(dose, 3)} ${uDose(d.unidade)}${precisaPeso ? ' (peso ' + fmt(peso, 1) + ' kg)' : ''}\nTitular conforme a resposta; faixa usual ${fmt(d.min, 3)}–${fmt(d.max, 2)} ${uDose(d.unidade)}`));
+      out.push(st('info', ul(d.notas)));
+      return out.join('');
+    });
+  };
 
   ESC.renal = (c) => ficha(c, 'e-renal', `<div class="grid">${inp('cr', 'Creatinina', 'mg/dL', { pac: 'cr' })}${inp('idade', 'Idade', 'anos', { pac: 'idade' })}${inp('peso', 'Peso', 'kg', { pac: 'peso' })}${sexoSel()}${inp('altura', 'Altura (peso ideal)', 'cm', { pac: 'altura' })}</div>`, (r) => {
     const cr = N(r, 'cr'), idade = N(r, 'idade'), peso = N(r, 'peso'), sexo = V(r, 'sexo'), alt = N(r, 'altura');

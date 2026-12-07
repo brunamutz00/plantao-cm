@@ -422,6 +422,53 @@
     return { total, alto: total >= 4, nivel: total >= 4 ? 'atencao' : 'ok' };
   }
 
+  /* ---------------- infusões contínuas ----------------
+     Concentração em µg/mL (ou UI/mL para insulina, heparina e vasopressina).
+     Unidades aceitas: mcg/kg/min, mcg/min, mg/h, mg/kg/h, UI/h, UI/min, UI/kg/h. */
+  const UNIDADES = {
+    'mcg/kg/min': { porHora: (d, peso) => d * peso * 60, ui: false },
+    'mcg/min': { porHora: (d) => d * 60, ui: false },
+    'mg/h': { porHora: (d) => d * 1000, ui: false },
+    'mg/kg/h': { porHora: (d, peso) => d * peso * 1000, ui: false },
+    'UI/h': { porHora: (d) => d, ui: true },
+    'UI/min': { porHora: (d) => d * 60, ui: true },
+    'UI/kg/h': { porHora: (d, peso) => d * peso, ui: true }
+  };
+
+  /* Concentração da solução: massa total (mg, ou UI) em volume total (mL).
+     volumeTotal = diluente + volume das ampolas, quando o preparo soma as ampolas ao soro. */
+  function concentracao({ massaAmp, ampolas, mlAmp, diluenteMl, somaAmpolas = true }) {
+    const massa = massaAmp * ampolas;                       // mg (ou UI)
+    const vol = diluenteMl + (somaAmpolas ? mlAmp * ampolas : 0);
+    if (!(vol > 0)) return { volTotal: 0, porMl: NaN };
+    return { volTotal: vol, porMl: massa / vol, massa };     // mg/mL (ou UI/mL)
+  }
+
+  /* dose -> mL/h. concPorMl em mg/mL para fármacos em massa, UI/mL para os em unidade. */
+  function doseParaMlh({ dose, unidade, peso, concPorMl }) {
+    const u = UNIDADES[unidade];
+    if (!u || !(concPorMl > 0)) return NaN;
+    const porHora = u.porHora(dose, peso);                   // µg/h ou UI/h
+    const concHora = u.ui ? concPorMl : concPorMl * 1000;    // UI/mL ou µg/mL
+    return porHora / concHora;
+  }
+
+  /* mL/h -> dose, na mesma unidade. */
+  function mlhParaDose({ mlh, unidade, peso, concPorMl }) {
+    const u = UNIDADES[unidade];
+    if (!u || !(concPorMl > 0)) return NaN;
+    const concHora = u.ui ? concPorMl : concPorMl * 1000;
+    const porHora = mlh * concHora;
+    if (unidade === 'mcg/kg/min') return porHora / (peso * 60);
+    if (unidade === 'mcg/min') return porHora / 60;
+    if (unidade === 'mg/h') return porHora / 1000;
+    if (unidade === 'mg/kg/h') return porHora / (peso * 1000);
+    if (unidade === 'UI/h') return porHora;
+    if (unidade === 'UI/min') return porHora / 60;
+    if (unidade === 'UI/kg/h') return porHora / peso;
+    return NaN;
+  }
+
   function cha2ds2va(p) {
     const s = (p.ic ? 1 : 0) + (p.has ? 1 : 0) + (p.idade >= 75 ? 2 : p.idade >= 65 ? 1 : 0) + (p.dm ? 1 : 0) + (p.avc ? 2 : 0) + (p.vasc ? 1 : 0);
     const vasc = s + (p.sexo === 'F' ? 1 : 0);
@@ -494,7 +541,8 @@
     adrogue, planoHiponatremia, bolusSalina3, planoHipernatremia,
     gasometria,
     fcPorRR, qtc, qtModificadoQRSLargo, classificaQTc, eixo,
-    news2, qsofa, curb65, wellsTEP, wellsTVP, padua, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
+    news2, qsofa, curb65, wellsTEP, wellsTVP, padua,
+    UNIDADES, concentracao, doseParaMlh, mlhParaDose, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
     converteCorticoide, converteOpioide
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Calc;
