@@ -247,9 +247,14 @@ t('Doenças: ids únicos e campos obrigatórios', () => {
     if (!d.secoes.length || d.secoes.some(([t2, it]) => !t2 || !it.length)) throw new Error('seção vazia em ' + d.id);
   }
 });
-t('Rotina da visita: grupos com itens', () => {
-  if (!DOEN.ROTINA.length) throw new Error('rotina vazia');
-  for (const [t2, itens] of DOEN.ROTINA) if (!t2 || !itens.length) throw new Error('grupo vazio: ' + t2);
+const ROT = require('../rotinas.js');
+t('Rotinas: admissão, visita e alta com grupos preenchidos', () => {
+  const ids = ROT.ROTINAS.map((r) => r.id);
+  for (const k of ['admissao', 'visita', 'alta']) if (!ids.includes(k)) throw new Error('falta rotina ' + k);
+  for (const r of ROT.ROTINAS) {
+    if (!r.titulo || !r.resumo || !r.grupos.length) throw new Error('rotina incompleta: ' + r.id);
+    for (const [t2, itens] of r.grupos) if (!t2 || !itens.length) throw new Error('grupo vazio em ' + r.id);
+  }
 });
 
 console.log(`${n - falhas}/${n} testes passaram`);

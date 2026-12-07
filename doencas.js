@@ -1,45 +1,9 @@
-/* Plantão CM — doenças prevalentes da enfermaria e rotina da visita.
+/* Plantão CM — doenças prevalentes da enfermaria (as rotinas estão em rotinas.js).
    Conteúdo próprio, escrito a partir de diretrizes públicas (referência em cada tema).
    Foco no que muda a conduta do internado: o que checar todo dia, o que ajustar na prescrição,
    como reconhecer e tratar a descompensação, e o que não esquecer na alta. */
 (function (root) {
   'use strict';
-
-  /* Rotina: o que conferir em todo paciente, todo dia. */
-  const ROTINA = [
-    ['Antes de entrar no quarto', [
-      'Motivo da internação e qual é o problema do dia (não repita a lista de diagnósticos).',
-      'Sinais vitais das últimas 24 h, incluindo os piores valores e a tendência; NEWS2 se piorou.',
-      'Balanço hídrico, diurese e peso diário.',
-      'Febre, glicemias, episódios do plantão anterior.',
-      'Exames que voltaram e exames pendentes.'
-    ]],
-    ['No leito', [
-      'Ausculta, perfusão, edema, turgência jugular, nível de consciência e dor.',
-      'Dispositivos: acesso venoso (data, flebite), sonda vesical (ainda precisa?), SNE, dreno, O₂ (precisa da mesma FiO₂?).',
-      'Pele: lesão por pressão, panturrilhas.',
-      'Pergunte: dor, sono, náusea, evacuação, diurese, apetite, se está conseguindo levantar.'
-    ]],
-    ['Prescrição, linha por linha', [
-      'Dieta certa (consistência, restrição de sal, contagem de carboidratos, jejum para exame?).',
-      'Profilaxia de TEV prescrita ou justificada por escrito.',
-      'Profilaxia de úlcera de estresse só com indicação (ventilação mecânica, coagulopatia, sangramento prévio); IBP sem indicação sai.',
-      'Antibiótico: qual o dia de tratamento, até quando vai, dá para descalonar ou passar para VO?',
-      'Doses ajustadas à função renal de hoje.',
-      'Medicação habitual: o que foi suspenso na admissão e ainda não voltou?',
-      'Analgesia fixa, com resgate e com laxativo se opioide.',
-      'Medicação que faz mal ao idoso: benzodiazepínico, anticolinérgico, AINE, prometazina.',
-      'Algo que já pode sair: soro em quem come, O₂ em quem satura bem, sonda, monitor.'
-    ]],
-    ['Toda a internação', [
-      'Mobilização e fisioterapia; sentar fora do leito.',
-      'Risco de queda, de delirium e de broncoaspiração.',
-      'Nutrição: aceitação da dieta, necessidade de suplemento ou de via alternativa.',
-      'Vacinação pendente (influenza, pneumocócica, COVID-19) e rastreios atrasados.',
-      'Conversa com a família: expectativa, plano, diretivas antecipadas e código de reanimação.',
-      'Plano de alta desde o primeiro dia: o que falta para ir para casa, quem cuida, receita e retorno.'
-    ]]
-  ];
 
   const DOENCAS = [
   {
@@ -275,7 +239,7 @@
   }
   ];
 
-  const api = { ROTINA, DOENCAS };
+  const api = { DOENCAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Doencas = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -6,6 +6,7 @@
   const CD = window.Condutas;
   const DO = window.Doencas;
   const INF = window.Infusoes;
+  const RT = window.Rotinas;
   // Página de IA no claude.ai (usa a assinatura de quem abre; nada passa por este app)
   const IA_URL = 'https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr';
 
@@ -1114,19 +1115,22 @@
   VER.has = [['#/condutas/pa-elevada', 'PA elevada sem emergência'], ['#/escores/renal', 'Função renal']];
   VER.paliativos = [['#/escores/opioide', 'Conversão de opioides'], ['#/condutas/dor', 'Dor e analgesia'], ['#/condutas/delirium', 'Agitação e delirium']];
   SECOES.doencas = (app, sub) => {
-    if (sub[0] === 'rotina') return rotinaTela(app);
+    const r = sub[0] && RT.ROTINAS.find((x) => x.id === sub[0]);
+    if (r) return rotinaTela(app, r);
     const d = sub[0] && DO.DOENCAS.find((x) => x.id === sub[0]);
-    if (d) return temaDetalhe(app, d, '#/doencas', 'Doenças', 'Doença crônica na enfermaria');
-    app.innerHTML = `<div class="tiles"><a class="tile destaque" href="#/doencas/rotina"><b>Rotina da visita ✓</b><small>O que conferir em todo paciente, todo dia. Marque enquanto passa visita.</small></a></div>
+    if (d) return temaDetalhe(app, d, '#/doencas', 'Enfermaria', 'Doença crônica na enfermaria');
+    app.innerHTML = `<h2 class="grupo">Rotinas do dia</h2>
+      <div class="tiles">${RT.ROTINAS.map((x) => `<a class="tile destaque" href="#/doencas/${x.id}"><b>${x.titulo} ✓</b><small>${x.resumo}</small></a>`).join('')}</div>
       <h2 class="grupo">Doenças prevalentes</h2>
       <div class="tiles">${DO.DOENCAS.map((x) => `<a class="tile" href="#/doencas/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>
       <p class="small mut" style="margin-top:14px">Conteúdo próprio, escrito a partir de diretrizes publicadas (referência em cada tema). Adulto, sem gestação. Confira com o protocolo do serviço.</p>`;
   };
-  function rotinaTela(app) {
-    app.innerHTML = `<a class="back" href="#/doencas">‹ Doenças</a>
-      <section class="card"><h2>Rotina da visita</h2><p class="lede">O que conferir em todo paciente internado. As marcações ficam só nesta sessão; use o botão para zerar no próximo leito.</p></section>` +
-      DO.ROTINA.map((g, i) => `<section class="card" data-rot="${i}"><h3>${g[0]}</h3>${checklist(g[1].map((t) => [t, '']), 'rot' + i)}</section>`).join('');
-    $$('[data-rot]', app).forEach((el, i) => bindChecklist(el, 'rot' + i));
+  function rotinaTela(app, r) {
+    app.innerHTML = `<a class="back" href="#/doencas">‹ Enfermaria</a>
+      <section class="card"><h2>${r.titulo}</h2><p class="lede">${r.resumo}${r.nota ? ' ' + r.nota : ''}</p></section>` +
+      r.grupos.map((g, i) => `<section class="card" data-rot="${i}"><h3>${g[0]}</h3>${checklist(g[1].map((t) => [t, '']), r.id + i)}</section>`).join('') +
+      (r.rx ? rx(r.rx, 'Modelo para copiar e adaptar') : '');
+    $$('[data-rot]', app).forEach((el, i) => bindChecklist(el, r.id + i));
   }
 
   SECOES.paciente = (app) => {
