@@ -2,13 +2,15 @@
 (function () {
   'use strict';
   const C = window.Calc;
-  const VERSAO = '1.2.0';
+  const VERSAO = '1.3.0';
   const CD = window.Condutas;
   const DO = window.Doencas;
   const INF = window.Infusoes;
   const RT = window.Rotinas;
   const DS = window.Doses;
   const PR = window.Protocolos;
+  const ATB = window.Antibioticos;
+  const CH = window.Chamados;
   // Página de IA no claude.ai (usa a assinatura de quem abre; nada passa por este app)
   const IA_URL = 'https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr';
 
@@ -98,19 +100,32 @@
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
     clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 1600);
   }
-  async function copiar(texto) {
-    try { await navigator.clipboard.writeText(texto); toast('Copiado'); }
+  async function copiar(texto, msg = 'Copiado') {
+    try { await navigator.clipboard.writeText(texto); toast(msg); }
     catch (e) {
       const ta = document.createElement('textarea'); ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast('Copiado'); } catch (e2) { toast('Não foi possível copiar'); }
+      try { document.execCommand('copy'); toast(msg); } catch (e2) { toast('Não foi possível copiar'); }
       ta.remove();
     }
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-copy]');
     if (b) { const pre = b.closest('.rx').querySelector('pre'); copiar(pre.textContent); }
+    const ia = e.target.closest('[data-ia]');
+    if (ia) copiar(iaTexto(ia.dataset.ia), 'Contexto copiado: cole na caixa da IA');
+    const d = e.target.closest('[data-dose]');
+    if (d) BUSCA_DOSE = d.dataset.dose;
   });
+  /* Texto que vai para a IA: tema + dados do paciente, sem identificação. */
+  function iaTexto(tema) {
+    const p = [];
+    if (okn(pac('idade'))) p.push(fmt(pac('idade'), 0) + ' anos');
+    if (PAC.sexo) p.push(PAC.sexo === 'F' ? 'feminino' : 'masculino');
+    if (okn(pac('peso'))) p.push(fmt(pac('peso')) + ' kg');
+    if (okn(pac('cr'))) p.push('creatinina ' + fmt(pac('cr'), 2) + ' mg/dL');
+    return `Enfermaria de clínica médica. Tema: ${tema}.` + (p.length ? ` Paciente: ${p.join(', ')}.` : '') + ' Minha dúvida: ';
+  }
 
   /* ================= memória dos formulários ================= */
   const MEMO = {};
@@ -159,7 +174,8 @@
   function rota() {
     const h = (location.hash || '#/condutas').slice(2).split('/');
     const sec = SECOES[h[0]] ? h[0] : 'condutas';
-    const aba = EXAMES.some(([k]) => k === sec) ? 'exames' : (sec === 'doses' || sec === 'soro') ? 'escores' : sec;
+    const aba = EXAMES.some(([k]) => k === sec) ? 'exames' : (sec === 'doses' || sec === 'soro') ? 'escores'
+      : (sec === 'atb' || sec === 'chamado' || sec === 'busca') ? 'condutas' : sec === 'passagem' ? 'doencas' : sec;
     $$('.nav a').forEach((a) => { if (a.dataset.sec === aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const chip = $('#pacbtn'); if (chip) chip.setAttribute('aria-current', sec === 'paciente' ? 'page' : 'false');
     // cada tela ganha um contêiner novo: os ouvintes da tela anterior morrem com ela
@@ -167,6 +183,43 @@
     $('#app').replaceChildren(view);
     SECOES[sec](view, h.slice(1));
     window.scrollTo(0, 0);
+    marcaRecente(view);
+  }
+  /* ---------- favoritos e recentes (só neste aparelho) ---------- */
+  const rotaAtual = () => location.hash || '#/condutas';
+  const SEM_ATALHO = ['#/condutas', '#/busca', '#/doencas', '#/escores', '#/reposicao', '#/ajustes', '#/paciente'];
+  function tituloTela(view) {
+    const h = $('h2:not(.grupo)', view) || $('.seg [aria-current="true"]', view);
+    return h ? h.textContent.trim().slice(0, 40) : '';
+  }
+  function marcaRecente(view) {
+    const h = rotaAtual(), t = tituloTela(view);
+    const fb = $('#favbtn');
+    const fav = load('pcm.fav', []);
+    if (fb) {
+      const pode = !SEM_ATALHO.includes(h) && !!t;
+      fb.hidden = !pode;
+      fb.setAttribute('aria-pressed', fav.some((f) => f.h === h) ? 'true' : 'false');
+      fb.dataset.t = t;
+    }
+    if (SEM_ATALHO.includes(h) || !t) return;
+    const rec = load('pcm.rec', []).filter((r) => r.h !== h);
+    rec.unshift({ h, t });
+    save('pcm.rec', rec.slice(0, 8));
+  }
+  function alternaFavorito() {
+    const fb = $('#favbtn'), h = rotaAtual();
+    let fav = load('pcm.fav', []);
+    if (fav.some((f) => f.h === h)) { fav = fav.filter((f) => f.h !== h); toast('Tirado dos favoritos'); }
+    else { fav.push({ h, t: fb.dataset.t || h }); toast('Nos favoritos'); }
+    save('pcm.fav', fav);
+    fb.setAttribute('aria-pressed', fav.some((f) => f.h === h) ? 'true' : 'false');
+  }
+  function atalhosHtml() {
+    const fav = load('pcm.fav', []), rec = load('pcm.rec', []).filter((r) => !fav.some((f) => f.h === r.h)).slice(0, 5);
+    const chip = (x) => `<a href="${esc(x.h)}">${esc(x.t)}</a>`;
+    return (fav.length ? `<h2 class="grupo">Favoritos</h2><p class="ver">${fav.map(chip).join('')}</p>` : '') +
+      (rec.length ? `<h2 class="grupo">Abertos há pouco</h2><p class="ver">${rec.map(chip).join('')}</p>` : '');
   }
   const EXAMES = [['gaso', 'Gasometria'], ['ecg', 'ECG'], ['rx', 'Raio X']];
   const segExames = (atual) => `<nav class="seg forte" aria-label="Exames">${EXAMES.map(([k, t]) => `<a href="#/${k}" ${k === atual ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav>`;
@@ -1050,14 +1103,14 @@
   const VER = {
     'dor-toracica': [['#/ecg/graves', 'ECG: achados graves'], ['#/escores/wellstep', 'Wells TEP']],
     'dispneia-eap': [['#/gaso', 'Gasometria'], ['#/rx/padroes', 'Raio X: padrões']],
-    'choque-sepse': [['#/escores/qsofa', 'qSOFA'], ['#/escores/news2', 'NEWS2'], ['#/condutas/antibioticos', 'Antibióticos por foco']],
+    'choque-sepse': [['#/escores/qsofa', 'qSOFA'], ['#/escores/news2', 'NEWS2'], ['#/atb', 'Antibiótico por foco']],
     'rebaixamento': [['#/escores/glasgow', 'Glasgow'], ['#/gaso', 'Gasometria'], ['#/reposicao/na', 'Sódio']],
     'convulsao': [['#/reposicao/na', 'Sódio'], ['#/reposicao/mg', 'Magnésio'], ['#/reposicao/ca', 'Cálcio']],
     'hipoglicemia': [['#/condutas/insulina', 'Insulina na enfermaria']],
     'hiperglicemia-cad': [['#/gaso', 'Gasometria'], ['#/escores/correcoes', 'Na corrigido e osmolalidade'], ['#/reposicao/k', 'Reposição de K⁺']],
     'fa-alta-resposta': [['#/escores/chads', 'CHA₂DS₂-VA'], ['#/escores/hasbled', 'HAS-BLED'], ['#/reposicao/mg', 'Magnésio']],
     'hda': [['#/condutas/anticoagulacao', 'Reversão de anticoagulação'], ['#/condutas/transfusao', 'Transfusão'], ['#/escores/child', 'Child-Pugh']],
-    'febre': [['#/escores/news2', 'NEWS2'], ['#/condutas/choque-sepse', 'Sepse'], ['#/condutas/antibioticos', 'Antibióticos por foco']],
+    'febre': [['#/escores/news2', 'NEWS2'], ['#/condutas/choque-sepse', 'Sepse'], ['#/atb', 'Antibiótico por foco']],
     'dor': [['#/escores/opioide', 'Conversão de opioides'], ['#/escores/renal', 'Função renal']],
     'delirium': [['#/escores/glasgow', 'Glasgow']],
     'antibioticos': [['#/escores/renal', 'Função renal'], ['#/escores/curb65', 'CURB-65']],
@@ -1066,26 +1119,34 @@
     'profilaxia-tev': [['#/escores/padua', 'Pádua'], ['#/escores/renal', 'Função renal']],
     'transfusao': [['#/condutas/anticoagulacao', 'Reversão de anticoagulação']]
   };
-  const iaCard = () => IA_URL ? `<a class="tile ia" href="${IA_URL}" target="_blank" rel="noopener"><b>Perguntar à IA ↗</b><small>Caso, foto de ECG, raio X ou gasometria. Abre no claude.ai.</small></a>` : '';
-  const condTile = (c) => `<a class="tile" href="#/condutas/${c.id}"><b>${c.titulo}</b><small>${c.resumo}</small></a>`;
+  const iaCard = (tema) => IA_URL ? (tema
+    ? `<a class="tile ia" href="${IA_URL}" target="_blank" rel="noopener" data-ia="${esc(tema)}"><b>Perguntar à IA sobre isto ↗</b><small>Copia o tema e os dados do paciente; é só colar na caixa e completar a dúvida.</small></a>`
+    : `<a class="tile ia" href="${IA_URL}" target="_blank" rel="noopener"><b>Perguntar à IA ↗</b><small>Caso, foto de ECG, raio X ou gasometria. Abre no claude.ai.</small></a>`) : '';
+  const condTile = (c) => `<a class="tile" href="${c.id === 'antibioticos' ? '#/atb' : '#/condutas/' + c.id}"><b>${c.titulo}</b><small>${c.resumo}</small></a>`;
   let BUSCA = '';
-  SECOES.condutas = (app, sub) => {
+  SECOES.busca = (app) => SECOES.condutas(app, [], true);
+  SECOES.condutas = (app, sub, foca) => {
+    if (sub[0] === 'antibioticos') return SECOES.atb(app, []);
     const c = sub[0] && CD.CONDUTAS.find((x) => x.id === sub[0]);
     if (c) return condutaDetalhe(app, c);
-    app.innerHTML = `<label class="f busca"><span class="sr">Buscar conduta</span><span class="in"><input id="busca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar: sepse, FA, insulina, delirium…"></span></label>
+    app.innerHTML = `<label class="f busca"><span class="sr">Buscar em tudo</span><span class="in"><input id="busca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar em tudo: sepse, vancomicina, K, Pádua…"></span></label>
       <div id="clista"></div>`;
     const input = $('#busca', app), lista = $('#clista', app);
     input.value = BUSCA;
+    if (foca) setTimeout(() => input.focus(), 50);
     const desenha = () => {
       BUSCA = input.value;
       const q = semAcento(BUSCA.trim());
       if (q) {
-        const termos = q.split(/\s+/);
-        const achou = CD.CONDUTAS.filter((x) => { const alvo = semAcento([x.titulo, x.resumo, x.busca].join(' ')); return termos.every((t) => alvo.includes(t)); });
-        lista.innerHTML = achou.length ? `<div class="tiles">${achou.map(condTile).join('')}</div>` : `<p class="mut">Nada encontrado para “${esc(BUSCA)}”.</p>${IA_URL ? `<div class="tiles">${iaCard()}</div>` : ''}`;
+        const achou = buscaTudo(q);
+        lista.innerHTML = achou.length
+          ? `<p class="small mut" style="margin:0 2px 8px">${achou.length === 30 ? 'Os 30 mais próximos' : achou.length + (achou.length === 1 ? ' resultado' : ' resultados')}</p><div class="tiles">${achou.map((x) => `<a class="tile" href="${x.h}"${x.dose ? ` data-dose="${esc(x.dose)}"` : ''}><small class="tipo">${x.tipo}</small><b>${x.t}</b><small>${x.d}</small></a>`).join('')}</div>`
+          : `<p class="mut">Nada encontrado para “${esc(BUSCA)}”.</p>${IA_URL ? `<div class="tiles">${iaCard()}</div>` : ''}`;
         return;
       }
-      lista.innerHTML = Object.keys(CD.GRUPOS).map((g) => `<h2 class="grupo">${CD.GRUPOS[g]}</h2><div class="tiles">${CD.CONDUTAS.filter((x) => x.grupo === g).map(condTile).join('')}</div>`).join('') +
+      lista.innerHTML = `<h2 class="grupo">Chamado da enfermagem</h2><div class="tiles chamados">${CH.CHAMADOS.map((x) => `<a class="tile destaque" href="#/chamado/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>` +
+        atalhosHtml() +
+        Object.keys(CD.GRUPOS).map((g) => `<h2 class="grupo">${CD.GRUPOS[g]}</h2><div class="tiles">${CD.CONDUTAS.filter((x) => x.grupo === g).map(condTile).join('')}</div>`).join('') +
         (IA_URL ? `<h2 class="grupo">Dúvida fora da lista</h2><div class="tiles">${iaCard()}</div>` : '') +
         `<p class="small mut" style="margin-top:14px">Conteúdo próprio, escrito a partir de diretrizes publicadas (referência em cada tema). Adulto, sem gestação. Confira com o protocolo do serviço.</p>`;
     };
@@ -1105,7 +1166,7 @@
       ${c.alarme && c.alarme.length ? st('perigo', ul(c.alarme), 'Sinais de alarme') : ''}
       ${c.rx ? rx(c.rx, 'Prescrição exemplo · ajuste ao paciente') : ''}
       ${ver.length ? `<section class="card"><h3>Ver também</h3><p class="ver">${ver.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</p></section>` : ''}
-      ${IA_URL ? `<div class="tiles" style="margin-bottom:12px">${iaCard()}</div>` : ''}
+      ${IA_URL ? `<div class="tiles" style="margin-bottom:12px">${iaCard(c.titulo)}</div>` : ''}
       <p class="small mut ref"><b>Base:</b> ${esc(c.ref)}</p>`;
   }
 
@@ -1123,7 +1184,7 @@
   VER.abstinencia = [['#/condutas/convulsao', 'Crise convulsiva'], ['#/reposicao/mg', 'Magnésio'], ['#/reposicao/p', 'Fósforo']];
   VER.anemia = [['#/condutas/transfusao', 'Transfusão'], ['#/condutas/hda', 'Sangramento digestivo']];
   VER.tireoide = [['#/condutas/fa-alta-resposta', 'FA com alta resposta'], ['#/ecg/calc', 'ECG: FC e QTc']];
-  VER.hiv = [['#/condutas/antibioticos', 'Antibióticos por foco'], ['#/gaso', 'Gasometria'], ['#/escores/curb65', 'CURB-65']];
+  VER.hiv = [['#/atb', 'Antibiótico por foco'], ['#/gaso', 'Gasometria'], ['#/escores/curb65', 'CURB-65']];
   VER.paliativos = [['#/escores/opioide', 'Conversão de opioides'], ['#/condutas/dor', 'Dor e analgesia'], ['#/condutas/delirium', 'Agitação e delirium']];
   SECOES.doencas = (app, sub) => {
     const r = sub[0] && RT.ROTINAS.find((x) => x.id === sub[0]);
@@ -1131,7 +1192,7 @@
     const d = sub[0] && DO.DOENCAS.find((x) => x.id === sub[0]);
     if (d) return temaDetalhe(app, d, '#/doencas', 'Enfermaria', 'Doença crônica na enfermaria');
     app.innerHTML = `<h2 class="grupo">Rotinas do dia</h2>
-      <div class="tiles">${RT.ROTINAS.map((x) => `<a class="tile destaque" href="#/doencas/${x.id}"><b>${x.titulo} ✓</b><small>${x.resumo}</small></a>`).join('')}</div>
+      <div class="tiles"><a class="tile destaque" href="#/passagem"><b>Passagem de plantão</b><small>Prévia · leitos, pendências e texto pronto para copiar</small></a>${RT.ROTINAS.map((x) => `<a class="tile destaque" href="#/doencas/${x.id}"><b>${x.titulo} ✓</b><small>${x.resumo}</small></a>`).join('')}</div>
       <h2 class="grupo">Doenças prevalentes</h2>
       <div class="tiles">${DO.DOENCAS.map((x) => `<a class="tile" href="#/doencas/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>
       <p class="small mut" style="margin-top:14px">Conteúdo próprio, escrito a partir de diretrizes publicadas (referência em cada tema). Adulto, sem gestação. Confira com o protocolo do serviço.</p>`;
@@ -1142,6 +1203,152 @@
       r.grupos.map((g, i) => `<section class="card" data-rot="${i}"><h3>${g[0]}</h3>${checklist(g[1].map((t) => [t, '']), r.id + i)}</section>`).join('') +
       (r.rx ? rx(r.rx, 'Modelo para copiar e adaptar') : '');
     $$('[data-rot]', app).forEach((el, i) => bindChecklist(el, r.id + i));
+  }
+
+  /* ================================================================
+     BUSCA EM TUDO
+     ================================================================ */
+  const semTag = (t) => String(t).replace(/<[^>]+>/g, ' ');
+  const REPO_NOME = { k: 'Potássio (K⁺)', mg: 'Magnésio', na: 'Sódio', ca: 'Cálcio', p: 'Fósforo', hiperk: 'Hipercalemia' };
+  let INDICE = null;
+  function indiceBusca() {
+    if (INDICE) return INDICE;
+    const it = [];
+    const add = (tipo, t, d, h, alvo, dose) => it.push({ tipo, t, d, h, dose, a: semAcento(t), b: semAcento(semTag([d, alvo || ''].join(' '))) });
+    const secoes = (x) => (x.secoes || []).map(([t, i]) => t + ' ' + i.join(' ')).join(' ');
+    CH.CHAMADOS.forEach((x) => add('Chamado', x.titulo, x.resumo, '#/chamado/' + x.id, x.telefone.concat(x.chegar).join(' ')));
+    CD.CONDUTAS.filter((x) => x.id !== 'antibioticos').forEach((x) => add('Conduta', x.titulo, x.resumo, '#/condutas/' + x.id, x.busca + ' ' + secoes(x)));
+    ATB.FOCOS.forEach((x) => add('Antibiótico', x.titulo, x.resumo, '#/atb/' + x.id, 'antibiotico atb ' + x.busca + ' ' + x.cenarios.map((c) => [c.nome, c.primeira, c.alergia, c.vo].join(' ')).join(' ')));
+    DO.DOENCAS.forEach((x) => add('Doença', x.titulo, x.resumo, '#/doencas/' + x.id, (x.busca || '') + ' ' + secoes(x)));
+    RT.ROTINAS.forEach((x) => add('Rotina', x.titulo, x.resumo, '#/doencas/' + x.id, x.grupos.map((g) => g[1].join(' ')).join(' ')));
+    ESC_LISTA.forEach(([k, t, d, g, href]) => add('Cálculo', t, d, href || '#/escores/' + k, g + ' escore calculadora'));
+    REPO.forEach(([k]) => add('Reposição', REPO_NOME[k] || k, 'Reposição e correção', '#/reposicao/' + k, 'reposicao eletrolito'));
+    SORO_SUB.forEach(([k, t]) => add('Soro', t, 'Soro e protocolos', '#/soro/' + k, 'soro hidratacao protocolo preparo'));
+    EXAMES.forEach(([k, t]) => add('Exame', t, 'Interpretação passo a passo', '#/' + k, 'exame interpretacao'));
+    DS.MEDS.forEach((m) => add('Dose', m.nome, m.classe, '#/doses', [m.busca || '', m.dose, (m.renal || []).length ? 'renal ajuste ' + m.renal.map((r) => r.join(' ')).join(' ') : '', m.ev ? 'ev diluicao ' + Object.values(m.ev).join(' ') : ''].join(' '), m.nome));
+    add('Enfermaria', 'Passagem de plantão', 'Leitos, pendências e texto para copiar', '#/passagem', 'passagem plantao pendencias leito');
+    add('Paciente', 'Dados do paciente', 'Peso, idade, sexo, altura, creatinina', '#/paciente', 'peso idade creatinina');
+    return (INDICE = it);
+  }
+  function buscaTudo(q) {
+    const termos = q.split(/\s+/).filter(Boolean);
+    return indiceBusca().map((x) => {
+      let n = 0;
+      for (const t of termos) {
+        if (t.length < 3) { if (x.a.split(/[^a-z0-9]+/).some((w) => w === t || (t.length === 2 && w.startsWith(t)))) { n += 4; continue; } return null; }
+        if (x.a.includes(t)) n += x.a.split(/\s+/).some((w) => w.startsWith(t)) ? 4 : 3;
+        else if (x.b.includes(t)) n += 1;
+        else return null;
+      }
+      if (x.a.startsWith(termos[0])) n += 3;
+      return { x, n };
+    }).filter(Boolean).sort((a, b) => b.n - a.n).slice(0, 30).map((r) => r.x);
+  }
+
+  /* ================================================================
+     ANTIBIÓTICO POR FOCO
+     ================================================================ */
+  SECOES.atb = (app, sub) => {
+    const f = sub[0] && ATB.FOCOS.find((x) => x.id === sub[0]);
+    if (f) return atbFoco(app, f);
+    app.innerHTML = `<a class="back" href="#/condutas">‹ Condutas</a>
+      <section class="card"><h2>Antibiótico por foco</h2><p class="lede">Esquema empírico usual, alternativa para alergia a betalactâmico, duração e quando passar para VO. Adulto, função renal normal: ajuste em Doses e diluições. Confirme com a padronização e a CCIH do hospital.</p></section>
+      <div class="tiles">${ATB.FOCOS.map((x) => `<a class="tile" href="#/atb/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>
+      <details class="acc" style="margin-top:12px"><summary>Quando passar de EV para VO</summary><div>${ul(ATB.TROCA_VO)}</div></details>
+      <details class="acc"><summary>Sempre, em qualquer foco</summary><div>${ul(['Culturas antes da 1ª dose, sem atrasá-la.', 'Reavalie em 48–72 h: descalone pela cultura, troque para VO e marque o dia de parar na prescrição.', 'Ajuste à função renal e confira interações (varfarina, QT longo, anticonvulsivantes).', 'Alergia a penicilina relatada: pergunte qual reação. Exantema antigo e tardio raramente contraindica cefalosporina.'])}</div></details>`;
+  };
+  function atbFoco(app, f) {
+    const chave = 'pcm.atb.' + f.id;
+    const linha = (t, v) => v ? `<div class="atbl"><dt>${t}</dt><dd>${v}</dd></div>` : '';
+    app.innerHTML = `<a class="back" href="#/atb">‹ Antibiótico por foco</a>
+      <section class="card"><p class="small mut grupo-tag">Antibiótico por foco</p><h2>${f.titulo}</h2><p class="lede" style="margin:0">${f.resumo}</p></section>
+      ${f.cenarios.map((c) => `<section class="card"><h3>${c.nome}</h3><dl class="atb">
+        ${linha('1ª escolha', c.primeira)}${linha('Alergia a betalactâmico', c.alergia)}${linha('Duração', c.duracao)}${linha('Passar para VO', c.vo)}
+      </dl>${c.obs ? ul(c.obs).replace('<ul>', '<ul class="list small">') : ''}</section>`).join('')}
+      ${f.sempre ? st('atencao', ul(f.sempre), 'Não esqueça') : ''}
+      <section class="card"><h3>Padrão do meu hospital</h3><p class="small mut">Escreva o que a CCIH do seu serviço recomenda para este foco. Fica só neste aparelho.</p>
+        <label class="f"><span class="sr">Padrão do hospital</span><textarea class="ta" id="atbnota" placeholder="ex.: PAC: ceftriaxona + claritromicina; ESBL alto na UTI 3"></textarea></label></section>
+      <section class="card"><h3>Ver também</h3><p class="ver"><a href="#/doses">Doses e ajuste renal</a><a href="#/escores/renal">Função renal</a><a href="#/soro/atb">Infusão estendida</a><a href="#/condutas/choque-sepse">Sepse</a></p></section>
+      ${IA_URL ? `<div class="tiles" style="margin-bottom:12px">${iaCard('antibiótico para ' + f.titulo)}</div>` : ''}
+      <p class="small mut ref"><b>Base:</b> ${esc(f.ref)}</p>`;
+    const ta = $('#atbnota', app);
+    ta.value = load(chave, '');
+    ta.addEventListener('input', () => save(chave, ta.value));
+  }
+
+  /* ================================================================
+     CHAMADO DA ENFERMAGEM
+     ================================================================ */
+  SECOES.chamado = (app, sub) => {
+    const c = CH.CHAMADOS.find((x) => x.id === sub[0]);
+    if (!c) { location.hash = '#/condutas'; return; }
+    app.innerHTML = `<a class="back" href="#/condutas">‹ Condutas</a>
+      <section class="card"><p class="small mut grupo-tag">Chamado da enfermagem</p><h2>${c.titulo}</h2><p class="lede" style="margin:0">${c.resumo}</p></section>
+      <section class="card fone"><h3>Pelo telefone, antes de ir</h3><ol class="passos">${c.telefone.map((t) => `<li>${t}</li>`).join('')}</ol></section>
+      <section class="card"><h3>Ao chegar, veja</h3><ol class="passos">${c.chegar.map((t) => `<li>${t}</li>`).join('')}</ol></section>
+      <section class="card"><h3>Conduta completa</h3><p class="ver">${c.ver.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</p></section>
+      ${IA_URL ? `<div class="tiles" style="margin-bottom:12px">${iaCard('chamado da enfermagem: ' + c.titulo.toLowerCase())}</div>` : ''}`;
+  };
+
+  /* ================================================================
+     PASSAGEM DE PLANTÃO (prévia)
+     ================================================================ */
+  const ESTADOS = [['grave', 'Instável'], ['atencao', 'Vigiar'], ['estavel', 'Estável']];
+  SECOES.passagem = (app) => {
+    let L = load('pcm.passagem', []);
+    const guarda = () => save('pcm.passagem', L);
+    const leitoHtml = (x, i) => `<section class="card leito ${x.estado || 'estavel'}" data-i="${i}">
+        <div class="lhead"><label class="f"><span>Leito</span><span class="in"><input data-k="leito" value="${esc(x.leito || '')}" placeholder="ex.: 12B" autocomplete="off" inputmode="text"></span></label>
+          <button class="btn ghost sm" type="button" data-tira>Tirar</button></div>
+        <div class="radios" role="radiogroup" aria-label="Estado">${ESTADOS.map(([v, t]) => `<label><input type="radio" name="est${i}" data-k="estado" value="${v}" ${ (x.estado || 'estavel') === v ? 'checked' : ''}>${t}</label>`).join('')}</div>
+        <label class="f"><span>Quadro em uma linha</span><textarea class="ta" data-k="quadro" rows="2" placeholder="ex.: 78 a, PAC D3 de ceftriaxona, melhorando; DM2, IC">${esc(x.quadro || '')}</textarea></label>
+        <label class="f"><span>Pendências (uma por linha)</span><textarea class="ta" data-k="pend" rows="3" placeholder="ex.: ver K das 22 h&#10;hemocultura pendente">${esc(x.pend || '')}</textarea></label>
+        <label class="f"><span>Se… então…</span><textarea class="ta" data-k="se" rows="2" placeholder="ex.: se febre, colher hemocultura e trocar para cefepima">${esc(x.se || '')}</textarea></label>
+      </section>`;
+    const desenha = () => {
+      app.innerHTML = `<section class="card"><p class="small mut grupo-tag">Prévia</p><h2>Passagem de plantão</h2>
+          <p class="lede">Um cartão por leito. No fim, gere o texto e cole onde a equipe passa o plantão.</p>
+          ${st('atencao', 'Só leito e quadro clínico: <b>sem nome, prontuário ou data de nascimento</b>. Fica só neste aparelho. Apague ao sair do plantão.', 'Sem identificação')}</section>
+        <div id="leitos">${L.map(leitoHtml).join('')}</div>
+        <p class="acoes"><button class="btn" type="button" id="maisleito">+ Leito</button><button class="btn" type="button" id="gerar" ${L.length ? '' : 'disabled'}>Gerar passagem</button><button class="btn ghost" type="button" id="apaga" ${L.length ? '' : 'disabled'}>Apagar tudo</button></p>
+        <div id="saida"></div>`;
+      $('#maisleito', app).addEventListener('click', () => { L.push({ estado: 'estavel' }); guarda(); desenha(); const ult = $$('.leito input[data-k="leito"]', app).pop(); if (ult) ult.focus(); });
+      $('#gerar', app).addEventListener('click', () => { $('#saida', app).innerHTML = rx(textoPassagem(L), 'Passagem para copiar'); });
+      const apaga = $('#apaga', app);
+      apaga.addEventListener('click', () => {
+        if (apaga.dataset.conf) { L = []; guarda(); desenha(); toast('Apagado'); return; }
+        apaga.dataset.conf = '1'; apaga.textContent = 'Toque de novo para apagar';
+        setTimeout(() => { if (apaga.isConnected) { delete apaga.dataset.conf; apaga.textContent = 'Apagar tudo'; } }, 3000);
+      });
+      const box = $('#leitos', app);
+      const muda = (e) => {
+        const card = e.target.closest('[data-i]'), k = e.target.dataset.k;
+        if (!card || !k) return;
+        const i = +card.dataset.i;
+        L[i][k] = e.target.value; guarda();
+        if (k === 'estado') { card.classList.remove('grave', 'atencao', 'estavel'); card.classList.add(e.target.value); }
+      };
+      box.addEventListener('input', muda);
+      box.addEventListener('change', muda);
+      box.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-tira]')) return;
+        L.splice(+e.target.closest('[data-i]').dataset.i, 1); guarda(); desenha();
+      });
+    };
+    desenha();
+  };
+  function textoPassagem(L) {
+    const agora = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const ordem = { grave: 0, atencao: 1, estavel: 2 };
+    const nome = Object.fromEntries(ESTADOS);
+    const blocos = L.slice().sort((a, b) => (ordem[a.estado] ?? 2) - (ordem[b.estado] ?? 2)).map((x) => {
+      const pend = String(x.pend || '').split('\n').map((t) => t.trim()).filter(Boolean);
+      return [`LEITO ${String(x.leito || '?').trim().toUpperCase()} · ${(nome[x.estado] || 'Estável').toUpperCase()}`,
+        x.quadro ? String(x.quadro).trim() : '',
+        pend.length ? 'Pendências:\n' + pend.map((t) => '- ' + t).join('\n') : 'Sem pendências.',
+        x.se ? 'Plano se piorar: ' + String(x.se).trim() : ''].filter(Boolean).join('\n');
+    });
+    return `PASSAGEM DE PLANTÃO · ${agora}\n${L.length} leito(s)\n\n` + blocos.join('\n\n');
   }
 
   SECOES.paciente = (app) => {
@@ -1516,6 +1723,7 @@
   /* ================= início ================= */
   aplicaTema();
   pacResumo();
+  const fb0 = $('#favbtn'); if (fb0) fb0.addEventListener('click', alternaFavorito);
   window.addEventListener('hashchange', rota);
   rota();
 })();

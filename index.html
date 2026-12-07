@@ -72,7 +72,7 @@ a{color:var(--acc)}
 .nav a svg{width:23px;height:23px}
 .nav a[aria-current="page"]{color:var(--acc)}
 .nav a[aria-current="page"] svg{stroke-width:2.4}
-main{padding:14px 0 calc(90px + env(safe-area-inset-bottom))}
+main.wrap{padding-top:14px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 
 /* segmentos */
 .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;margin:0 -2px}
@@ -182,7 +182,29 @@ h2.grupo{font-size:17px;margin:18px 0 8px;color:var(--mut);text-transform:upperc
 .foot{font-size:13px;color:var(--mut);margin-top:16px}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:30}
 @media (min-width:900px){ .nav a{font-size:12.5px} }
-@media print{.top,.nav{display:none}main{padding:0}}
+#favbtn[aria-pressed="true"] svg{fill:var(--warn);stroke:var(--warn)}
+.brand h1{white-space:nowrap}
+@media (max-width:440px){ .brand h1{display:none} .top .wrap{gap:4px} }
+.tile .tipo{font:600 11px var(--f-m);text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
+.tiles.chamados{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.tiles.chamados .tile{min-height:60px}
+dl.atb{margin:0;display:grid;gap:8px}
+.atbl{background:var(--soft);border-radius:10px;padding:8px 10px}
+.atbl dt{font:600 11.5px var(--f-m);text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.atbl dd{margin:2px 0 0;font-size:15px;line-height:1.45}
+.atbl:first-child{background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ta{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.4 var(--f-b);padding:9px 10px;min-height:56px;resize:vertical}
+.ta:focus{outline:none;border-color:var(--acc)}
+ol.passos{margin:0;padding-left:1.3em}
+ol.passos li{margin:6px 0}
+.card.fone{border-left:5px solid var(--acc)}
+.leito{display:grid;gap:10px;border-left:5px solid var(--ok)}
+.leito.atencao{border-left-color:var(--warn)}
+.leito.grave{border-left-color:var(--bad)}
+.lhead{display:flex;gap:10px;align-items:end}
+.lhead .f{flex:1}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+@media print{.top,.nav{display:none}main.wrap{padding:0}}
 </style>
 </head>
 <body>
@@ -193,6 +215,8 @@ h2.grupo{font-size:17px;margin:18px 0 8px;color:var(--mut);text-transform:upperc
       <h1>Plantão CM</h1>
     </a>
     <a class="pac vazio" id="pacbtn" href="#/paciente">Paciente</a>
+    <button class="icon-btn" id="favbtn" type="button" aria-label="Favoritar esta tela" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
+    <a class="icon-btn" href="#/busca" aria-label="Buscar em tudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></a>
     <a class="icon-btn" href="#/ajustes" aria-label="Ajustes e fontes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
   </div>
 </header>
@@ -217,6 +241,8 @@ h2.grupo{font-size:17px;margin:18px 0 8px;color:var(--mut);text-transform:upperc
 <script src="rotinas.js"></script>
 <script src="doses.js"></script>
 <script src="protocolos.js"></script>
+<script src="antibioticos.js"></script>
+<script src="chamados.js"></script>
 <script src="app.js"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
