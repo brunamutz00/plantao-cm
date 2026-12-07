@@ -197,7 +197,7 @@
     window.scrollTo(0, 0);
     marcaRecente(view);
   }
-  /* ---------- favoritos e recentes (só neste aparelho) ---------- */
+  /* ---------- telas abertas há pouco (só neste aparelho) ---------- */
   const rotaAtual = () => location.hash || '#/condutas';
   const SEM_ATALHO = ['#/condutas', '#/busca', '#/visita', '#/doencas', '#/escores', '#/reposicao', '#/ajustes', '#/paciente'];
   function tituloTela(view) {
@@ -206,32 +206,15 @@
   }
   function marcaRecente(view) {
     const h = rotaAtual(), t = tituloTela(view);
-    const fb = $('#favbtn');
-    const fav = load('pcm.fav', []);
-    if (fb) {
-      const pode = !SEM_ATALHO.includes(h) && !!t;
-      fb.hidden = !pode;
-      fb.setAttribute('aria-pressed', fav.some((f) => f.h === h) ? 'true' : 'false');
-      fb.dataset.t = t;
-    }
     if (SEM_ATALHO.includes(h) || !t) return;
     const rec = load('pcm.rec', []).filter((r) => r.h !== h);
     rec.unshift({ h, t });
     save('pcm.rec', rec.slice(0, 8));
   }
-  function alternaFavorito() {
-    const fb = $('#favbtn'), h = rotaAtual();
-    let fav = load('pcm.fav', []);
-    if (fav.some((f) => f.h === h)) { fav = fav.filter((f) => f.h !== h); toast('Tirado dos favoritos'); }
-    else { fav.push({ h, t: fb.dataset.t || h }); toast('Nos favoritos'); }
-    save('pcm.fav', fav);
-    fb.setAttribute('aria-pressed', fav.some((f) => f.h === h) ? 'true' : 'false');
-  }
   function atalhosHtml() {
-    const fav = load('pcm.fav', []), rec = load('pcm.rec', []).filter((r) => !fav.some((f) => f.h === r.h)).slice(0, 5);
+    const rec = load('pcm.rec', []).slice(0, 6);
     const chip = (x) => `<a href="${esc(x.h)}">${esc(x.t)}</a>`;
-    return (fav.length ? `<h2 class="grupo">Favoritos</h2><p class="ver">${fav.map(chip).join('')}</p>` : '') +
-      (rec.length ? `<h2 class="grupo">Abertos há pouco</h2><p class="ver">${rec.map(chip).join('')}</p>` : '');
+    return rec.length ? `<h2 class="grupo">Abertos há pouco</h2><p class="ver">${rec.map(chip).join('')}</p>` : '';
   }
   const EXAMES = [['gaso', 'Gasometria'], ['ecg', 'ECG'], ['rx', 'Raio X']];
   const segExames = (atual) => `<nav class="seg forte" aria-label="Exames">${EXAMES.map(([k, t]) => `<a href="#/${k}" ${k === atual ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav>`;
@@ -1203,16 +1186,14 @@
   VER.paliativos = [['#/escores/opioide', 'Conversão de opioides'], ['#/condutas/dor', 'Dor e analgesia'], ['#/condutas/delirium', 'Agitação e delirium']];
   SECOES.doencas = (app, sub) => { location.replace('#/visita' + (sub[0] ? '/' + sub[0] : '')); };
   const rot = (id) => RT.ROTINAS.find((x) => x.id === id);
-  const rotTile = (id) => { const x = rot(id); return x ? `<a class="tile destaque" href="#/visita/${x.id}"><b>${x.titulo} ✓</b><small>${x.resumo}</small></a>` : ''; };
+  const rotTile = (id) => { const x = rot(id); return x ? `<a class="tile destaque" href="#/visita/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>` : ''; };
   SECOES.visita = (app, sub) => {
     const r = sub[0] && rot(sub[0]);
     if (r) return rotinaTela(app, r);
     const d = sub[0] && DO.DOENCAS.find((x) => x.id === sub[0]);
     if (d) return temaDetalhe(app, d, '#/visita', 'Visita', 'Doença crônica na enfermaria');
     app.innerHTML = `<h2 class="grupo">A visita de hoje</h2>
-      <div class="tiles">${rotTile('sequencia')}${rotTile('retirar')}${rotTile('evolucao')}<a class="tile destaque" href="#/renal"><b>Revisão pela função renal</b><small>O que ajustar com a creatinina de hoje</small></a></div>
-      <h2 class="grupo">Entrada e saída</h2>
-      <div class="tiles">${rotTile('admissao')}${rotTile('deprescrever')}${rotTile('alta')}</div>
+      <div class="tiles">${rotTile('sequencia')}${rotTile('retirar')}${rotTile('evolucao')}${rotTile('deprescrever')}<a class="tile destaque" href="#/renal"><b>Revisão pela função renal</b><small>O que ajustar com a creatinina de hoje</small></a></div>
       <h2 class="grupo">Doenças prevalentes</h2>
       <div class="tiles">${DO.DOENCAS.map((x) => `<a class="tile" href="#/visita/${x.id}"><b>${x.titulo}</b><small>${x.resumo}</small></a>`).join('')}</div>
       <p class="small mut" style="margin-top:14px">Conteúdo próprio, escrito a partir de diretrizes publicadas (referência em cada tema). Adulto, sem gestação. Confira com o protocolo do serviço.</p>`;
@@ -1220,10 +1201,9 @@
   function rotinaTela(app, r) {
     app.innerHTML = `<a class="back" href="#/visita">‹ Visita</a>
       <section class="card"><h2>${r.titulo}</h2><p class="lede">${r.resumo}${r.nota ? ' ' + r.nota : ''}</p></section>` +
-      r.grupos.map((g, i) => `<section class="card" data-rot="${i}"><h3>${g[0]}</h3>${checklist(g[1].map((t) => [t, '']), r.id + i)}</section>`).join('') +
+      r.grupos.map((g) => `<section class="card"><h3>${g[0]}</h3>${ul(g[1])}</section>`).join('') +
       (r.rx ? rx(r.rx, 'Modelo para copiar e adaptar') : '') +
       notaHospital('rotina-' + r.id, 'Como é no meu hospital');
-    $$('[data-rot]', app).forEach((el, i) => bindChecklist(el, r.id + i));
     bindNotas(app);
   }
 
@@ -1723,7 +1703,6 @@
   /* ================= início ================= */
   aplicaTema();
   pacResumo();
-  const fb0 = $('#favbtn'); if (fb0) fb0.addEventListener('click', alternaFavorito);
   window.addEventListener('hashchange', rota);
   rota();
 })();

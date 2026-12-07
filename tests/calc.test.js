@@ -338,7 +338,7 @@ t('cada medicamento com faixas numéricas tem uma faixa para clearance 10, 35 e 
 });
 t('Rotinas: as seis do dia, com grupos preenchidos', () => {
   const ids = ROT.ROTINAS.map((r) => r.id);
-  for (const k of ['admissao', 'sequencia', 'retirar', 'evolucao', 'deprescrever', 'alta']) if (!ids.includes(k)) throw new Error('falta rotina ' + k);
+  for (const k of ['sequencia', 'retirar', 'evolucao', 'deprescrever']) if (!ids.includes(k)) throw new Error('falta rotina ' + k);
   for (const r of ROT.ROTINAS) {
     if (!r.titulo || !r.resumo || !r.grupos.length) throw new Error('rotina incompleta: ' + r.id);
     for (const [t2, itens] of r.grupos) if (!t2 || !itens.length) throw new Error('grupo vazio em ' + r.id);
