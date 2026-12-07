@@ -66,7 +66,7 @@
     ],
     rx: 'EAP hipertensivo (PAS 170):\nCabeceira a 45°; O₂ para SpO₂ ≥ 92%\nVNI: CPAP 8–10 cmH₂O (ou BiPAP IPAP 12 / EPAP 6)\nDinitrato de isossorbida 5 mg SL agora; repetir a cada 10 min se PAS > 110 (até 3x)\nFurosemida 40 mg EV agora; reavaliar diurese em 2 h\nBalanço hídrico, peso diário; K⁺ e Mg em 6 h',
     alarme: ['Rebaixamento, cansaço com FR caindo, pH < 7,25, SpO₂ < 90% com O₂ e VNI, hipotensão: UTI e via aérea.'],
-    ref: 'McDonagh TA et al. 2021 ESC Heart Failure Guidelines (atualização 2023). GOLD 2025. GINA 2024.'
+    ref: '2026 ESC Guidelines for the management of heart failure. GOLD 2026. GINA 2026.'
   },
   {
     id: 'choque-sepse', grupo: 'graves', titulo: 'Hipotensão, choque e sepse',
@@ -117,13 +117,13 @@
         'Suspeita de opioide (FR baixa, miose): naloxona 0,04–0,1 mg EV a cada 2–3 min até FR adequada (até 0,4 mg). Doses pequenas evitam abstinência e dor intensa. A naloxona dura menos que muitos opioides: observe.',
         'Benzodiazepínico: suporte. Flumazenil não é rotina (risco de convulsão em usuário crônico).',
         'Hipercapnia: VNI se pH < 7,35; IOT se não protege via aérea.',
-        '<b>Déficit focal súbito</b>: código AVC. Hora em que foi visto bem pela última vez, glicemia, TC sem contraste (+ angio-TC). Trombólise até 4,5 h se elegível. PA: só reduza se > 220/120 sem trombólise; para trombolisar, < 185/110.',
-        'Encefalopatia hepática: lactulose 20–30 mL VO/SNG a cada 1–2 h até evacuar, depois 2–4x/dia para 2–3 evacuações pastosas; procure o precipitante (infecção, sangramento, constipação, distúrbio eletrolítico, sedativo).'
+        '<b>Déficit focal súbito</b>: código AVC. Hora em que foi visto bem pela última vez, glicemia, TC sem contraste (+ angio-TC). Trombólise até 4,5 h se elegível, com alteplase ou tenecteplase 0,25 mg/kg (máximo 25 mg) — as duas têm a mesma recomendação. PA: só reduza se > 220/120 sem trombólise; para trombolisar, < 185/110, e < 180/105 nas 24 h seguintes.',
+        'Encefalopatia hepática: lactulose 20–30 mL VO/SNG a cada 1–2 h até evacuar, depois 2–4x/dia para 2–3 evacuações pastosas; procure o precipitante (infecção, sangramento, constipação, distúrbio eletrolítico, sedativo). Rifaximina 550 mg VO 12/12 h entra junto da lactulose para evitar a recidiva, não como primeira droga isolada. Amônia isolada não faz diagnóstico nem guia a dose.'
       ]]
     ],
     rx: 'Glicemia capilar agora\nSe HGT < 70: glicose 50% 50 mL EV em bolus; tiamina 300 mg EV antes (etilista ou desnutrido)\nSe suspeita de opioide: naloxona 0,4 mg diluída em 10 mL de SF (0,04 mg/mL): 1–2 mL EV a cada 2–3 min até FR ≥ 12\nGasometria, Na, Ca, ureia, creatinina, hemograma, ECG\nCabeceira a 30°, decúbito lateral, monitor e oximetria',
     alarme: ['Glasgow ≤ 8, queda de 2 ou mais pontos, anisocoria, déficit focal novo, convulsão: neurologia/UTI.'],
-    ref: 'Powers WJ et al. 2019 AHA/ASA Acute Ischemic Stroke Guidelines. Vilstrup H et al. Hepatic Encephalopathy AASLD/EASL 2014.'
+    ref: '2026 AHA/ASA Guideline for the Early Management of Patients With Acute Ischemic Stroke. Stroke 2026. ACG Clinical Guideline: Hepatic Encephalopathy, 2026.'
   },
   {
     id: 'convulsao', grupo: 'graves', titulo: 'Crise convulsiva e estado de mal',
@@ -173,7 +173,7 @@
     ],
     rx: 'HGT < 70 sem via oral:\nGlicose 50% 40 mL (4 ampolas de 10 mL) EV em bolus\nTiamina 100 mg EV (etilista ou desnutrido)\nHGT em 15 min; repetir glicose 50% se < 70\nSe sulfonilureia ou DRC: SG 10% 500 mL EV a 80 mL/h e HGT de 1/1 h',
     alarme: ['Hipoglicemia recorrente, rebaixamento que não melhora com glicose, convulsão.'],
-    ref: 'ElSayed NA et al. ADA Standards of Care in Diabetes 2025, seções 6 e 16.'
+    ref: 'American Diabetes Association Professional Practice Committee. ADA Standards of Care in Diabetes 2026, seções 6 e 16.'
   },
   {
     id: 'hiperglicemia-cad', grupo: 'graves', titulo: 'Hiperglicemia, cetoacidose e estado hiperosmolar',
@@ -518,7 +518,7 @@
     ],
     rx: 'DM2, 80 kg, comendo, DTD 0,5 UI/kg = 40 UI:\nInsulina NPH 14 UI SC às 7 h e 6 UI SC às 22 h (basal 20 UI)\nInsulina regular 6 UI SC 30 min antes de café, almoço e jantar (prandial ~20 UI)\nCorreção com insulina regular conforme escala usual\nHGT antes das refeições e às 22 h\nSuspender metformina e iSGLT2 durante a internação',
     alarme: ['HGT > 300 persistente ou > 250 com cetose: avalie CAD. Hipoglicemia: ver Hipoglicemia.'],
-    ref: 'ElSayed NA et al. ADA Standards of Care 2025, seção 16. Umpierrez GE et al. RABBIT 2 Trial. Diabetes Care 2007.'
+    ref: 'American Diabetes Association Professional Practice Committee. ADA Standards of Care 2026, seção 16. Umpierrez GE et al. RABBIT 2 Trial. Diabetes Care 2007.'
   },
   {
     id: 'anticoagulacao', grupo: 'prescricao', titulo: 'Anticoagulação: doses e reversão',

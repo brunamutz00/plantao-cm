@@ -66,16 +66,16 @@
         'Resistência ao diurético: some tiazídico (hidroclorotiazida 25–50 mg VO ou clortalidona) 30 min antes da furosemida. Reavalie K⁺ e Na⁺ em 24 h.',
         'Aumento da creatinina durante a descongestão, sem sinais de baixa perfusão, não é motivo para parar.'
       ]],
-      ['As quatro classes (FE ≤ 40%)', [
+      ['As quatro classes (FE < 50%)', [
         'iSGLT2 (dapagliflozina 10 mg ou empagliflozina 10 mg 1x/dia): comece já, não precisa titular; suspenda se jejum prolongado ou doença aguda grave.',
         'iECA/BRA, de preferência sacubitril-valsartana: só com PAS ≥ 100 e função renal estável; 36 h sem iECA antes do sacubitril.',
         'Betabloqueador (carvedilol, bisoprolol, succinato de metoprolol): mantenha o que já usa, salvo em choque; comece ou aumente só depois de descongestionar.',
-        'Espironolactona 25 mg/dia: se K⁺ < 5,0 e TFG > 30.',
+        'Espironolactona 25 mg/dia: se K⁺ < 5,0 e TFG > 30. Na diretriz europeia de 2026 o antagonista de aldosterona passou a ser recomendação forte em qualquer fração de ejeção, não só na reduzida.',
         'Comece todas em doses baixas durante a internação e titule no ambulatório: a alta sem essas classes é a maior perda de oportunidade.'
       ]],
       ['Procure o gatilho e evite pioras', [
         'Isquemia, FA ou outra arritmia, crise hipertensiva, infecção, anemia, tireoide, má adesão, excesso de sal e líquido, AINE, corticoide, bloqueador de canal de cálcio não di-hidropiridínico.',
-        'ICFEp (FE ≥ 50%): descongestione igual, use iSGLT2, controle PA, FC e FA; evite depletar demais.'
+        'ICFEp (FE ≥ 50%): descongestione igual, use iSGLT2, controle PA, FC e FA; evite depletar demais. Com obesidade, semaglutida ou tirzepatida entraram como opção razoável. A diretriz de 2026 acabou com a faixa intermediária: ICFEr é FE &lt; 50% e ICFEp é FE ≥ 50%.'
       ]],
       ['Antes da alta', [
         'Sem congestão em repouso, VO há ≥ 24 h, função renal e K⁺ estáveis, peso seco definido e anotado.',
@@ -84,7 +84,7 @@
     ],
     rx: 'ICFEr descompensada, congestão, usa furosemida 40 mg VO/dia:\nFurosemida 40 mg EV 12/12 h (reavaliar em 2 h; dobrar se diurese baixa)\nDapagliflozina 10 mg VO 1x/dia\nManter carvedilol na dose habitual (sem baixo débito)\nEspironolactona 25 mg VO 1x/dia (K 4,1, ClCr 55)\nDieta hipossódica; restrição hídrica 1.000–1.500 mL/dia se hiponatremia\nPeso diário, balanço hídrico, diurese\nNa, K, ureia e creatinina diários',
     alarme: ['PAS < 90 com má perfusão, hipoxemia que não melhora, oligúria apesar do diurético, EAP: ver Condutas › Dispneia e EAP.'],
-    ref: 'McDonagh TA et al. 2021 ESC Heart Failure Guidelines, atualização focada 2023. Heidenreich PA et al. 2022 AHA/ACC/HFSA HF Guideline.'
+    ref: '2026 ESC Guidelines for the management of heart failure. Eur Heart J 2026. Heidenreich PA et al. 2022 AHA/ACC/HFSA HF Guideline.'
   },
   {
     id: 'dpoc', titulo: 'DPOC',
@@ -157,7 +157,7 @@
     ],
     rx: 'DM2 internado, 80 kg, comendo, sem DRC:\nDieta para diabético\nInsulina NPH 14 UI SC 7 h e 6 UI SC 22 h\nInsulina regular 6 UI SC 30 min antes de café, almoço e jantar\nInsulina regular conforme escala de correção antes das refeições e às 22 h\nHGT antes das refeições, às 22 h e se sintomas\nSuspender metformina e dapagliflozina durante a internação\nHbA1c se não houver das últimas 12 semanas',
     alarme: ['Hipoglicemia < 70 (ver Condutas › Hipoglicemia), HGT > 300 persistente, cetose, pé com úlcera ou sinal flogístico.'],
-    ref: 'ElSayed NA et al. ADA Standards of Care in Diabetes 2025, seção 16 (Diabetes Care in the Hospital).'
+    ref: 'American Diabetes Association Professional Practice Committee. ADA Standards of Care in Diabetes 2026, seção 16 (Diabetes Care in the Hospital).'
   },
   {
     id: 'has', titulo: 'Hipertensão',
@@ -285,9 +285,9 @@
       ['Déficit novo agora', [
         'Hora em que foi visto bem pela última vez, glicemia capilar, sinais vitais, NIHSS se souber aplicar.',
         'TC de crânio sem contraste imediata (+ angio-TC se disponível); acione o protocolo do hospital.',
-        'Trombólise até 4,5 h se elegível; trombectomia até 24 h em casos selecionados com oclusão de grande vaso.',
-        'PA: para trombolisar, < 185/110. Sem trombólise, só trate se > 220/120 (ou > 185/110 após trombólise).',
-        'Não dê antiagregante antes da TC. Corrija hipoglicemia; trate hiperglicemia acima de 180.'
+        'Trombólise até 4,5 h se elegível, com alteplase ou tenecteplase 0,25 mg/kg (máximo 25 mg); trombectomia até 24 h em casos selecionados com oclusão de grande vaso, inclusive da artéria basilar.',
+        'PA: para trombolisar, < 185/110, e < 180/105 nas 24 h seguintes. Sem trombólise, só trate se > 220/120. Não force a pressão para baixo de 140 depois de reperfundir: não melhora o desfecho.',
+        'Não dê antiagregante antes da TC. Corrija hipoglicemia; trate hiperglicemia acima de 180, mas sem alvo apertado de 80–130, que só aumenta hipoglicemia.'
       ]],
       ['Nas primeiras 48 h', [
         '<b>Teste de deglutição antes de qualquer coisa pela boca</b>, inclusive remédio e água. Em caso de falha: dieta zero e sonda enteral.',
@@ -308,7 +308,7 @@
     ],
     rx: 'AVC isquêmico, 2º dia, sem trombólise:\nDieta conforme avaliação fonoaudiológica (zero até o teste de deglutição)\nCabeceira a 30°\nAAS 100 mg VO 1x/dia\nAtorvastatina 80 mg VO à noite\nEnoxaparina 40 mg SC 1x/dia\nGlicemia capilar 6/6 h; tratar se > 180; dipirona se T ≥ 37,5 °C\nMonitorização cardíaca por 24 h; ECG diário\nFisioterapia motora e fonoaudiologia',
     alarme: ['Piora do déficit, rebaixamento, cefaleia intensa com vômitos, anisocoria: TC de urgência.'],
-    ref: 'Powers WJ et al. 2019 AHA/ASA Guidelines for Early Management of Acute Ischemic Stroke. Greenberg SM et al. 2022 AHA/ASA Spontaneous ICH Guideline.'
+    ref: '2026 AHA/ASA Guideline for the Early Management of Patients With Acute Ischemic Stroke. Stroke 2026. Greenberg SM et al. 2022 AHA/ASA Spontaneous ICH Guideline.'
   },
   {
     id: 'idoso', titulo: 'Idoso frágil e demência',

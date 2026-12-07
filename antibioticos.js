@@ -49,11 +49,11 @@
       busca: 'itu infeccao urinaria cistite pielonefrite sonda vesical urocultura nitrofurantoina fosfomicina ceftriaxona',
       cenarios: [
         { nome: 'Cistite (sem febre, sem dor lombar)', primeira: 'Nitrofurantoína 100 mg VO 6/6 h por 5 dias (contraindicada se TFG &lt; 45) ou fosfomicina 3 g VO dose única.', alergia: 'Já são opções sem betalactâmico.', duracao: '5 dias (nitrofurantoína) ou dose única (fosfomicina).', vo: 'Já é VO.' },
-        { nome: 'Pielonefrite comunitária', primeira: 'Ceftriaxona 1 g EV 1x/dia.', alergia: 'Ciprofloxacino 400 mg EV 12/12 h ou gentamicina 5 mg/kg EV 1x/dia (evite em lesão renal).', duracao: '7 dias com quinolona; 10–14 dias com betalactâmico oral; 14 dias com sulfametoxazol-trimetoprima.', vo: 'Pela urocultura: ciprofloxacino 500 mg 12/12 h, sulfametoxazol-trimetoprima 800/160 mg 12/12 h, ou amoxicilina-clavulanato 875/125 mg 12/12 h.', obs: ['Pielonefrite sem melhora em 48–72 h: imagem para afastar obstrução ou abscesso.'] },
+        { nome: 'Pielonefrite comunitária', primeira: 'Ceftriaxona 1 g EV 1x/dia.', alergia: 'Ciprofloxacino 400 mg EV 12/12 h ou gentamicina 5 mg/kg EV 1x/dia (evite em lesão renal).', duracao: 'Quem está melhorando: 5–7 dias com quinolona ou 7 dias com as demais classes. A diretriz de 2025 recomenda contra os 10–14 dias de rotina. Sem melhora rápida: procure foco para drenar antes de prolongar.', vo: 'Assim que estiver melhorando e aceitando VO, troque — não termine o tempo todo por veia. Pela urocultura: ciprofloxacino 500 mg 12/12 h, sulfametoxazol-trimetoprima 800/160 mg 12/12 h, ou amoxicilina-clavulanato 875/125 mg 12/12 h.', obs: ['Pielonefrite sem melhora em 48–72 h: imagem para afastar obstrução ou abscesso.'] },
         { nome: 'Associada a sonda ou hospitalar', primeira: 'Troque ou retire a sonda e colha urocultura da sonda nova. Cefepima 2 g EV 8/8 h ou piperacilina-tazobactam 4,5 g EV 6/6 h, conforme perfil local; meropenem se ESBL.', alergia: 'Aztreonam 2 g EV 8/8 h ou amicacina 15 mg/kg EV 1x/dia; discuta com a CCIH.', duracao: '7 dias se melhora rápida; 10–14 dias se resposta lenta.', vo: 'Pela urocultura.' }
       ],
-      sempre: ['Bacteriúria sem sintomas não se trata (exceto gestante e antes de procedimento urológico). Urina turva ou com cheiro não é sintoma.', 'Idoso com delirium e urocultura positiva: procure outra causa antes de culpar a urina.'],
-      ref: 'Gupta K et al. IDSA Acute Uncomplicated Cystitis and Pyelonephritis in Women, 2011. Nicolle LE et al. IDSA Asymptomatic Bacteriuria, 2019. Hooton TM et al. IDSA Catheter-associated UTI, 2010.'
+      sempre: ['Bacteriúria sem sintomas não se trata (exceto gestante e antes de procedimento urológico). Urina turva ou com cheiro não é sintoma.', 'Idoso com delirium e urocultura positiva: procure outra causa antes de culpar a urina.', 'A diretriz de 2025 redefiniu os termos: infecção limitada à bexiga é não complicada, inclusive no homem sem febre; complicada é a que passou da bexiga. Sexo e sonda, sozinhos, não tornam a infecção complicada.'],
+      ref: 'IDSA 2025 Guidelines on Management and Treatment of Complicated Urinary Tract Infections. Gupta K et al. IDSA Acute Uncomplicated Cystitis and Pyelonephritis in Women, 2011. Nicolle LE et al. IDSA Asymptomatic Bacteriuria, 2019.'
     },
     {
       id: 'pele', titulo: 'Pele e partes moles', resumo: 'Celulite, erisipela, abscesso e pé diabético.',
@@ -87,7 +87,7 @@
         { nome: 'Hospitalar ou com choque', primeira: 'Piperacilina-tazobactam 4,5 g EV 6/6 h ou cefepima 2 g EV 8/8 h, ± vancomicina. Meropenem 1 g EV 8/8 h se colonizado por ESBL ou uso recente de cefalosporina de 3ª geração.', alergia: 'Aztreonam + vancomicina ± amicacina.', duracao: 'Pelo foco.', vo: 'Pelo foco e pela cultura.', obs: ['Infusão estendida de betalactâmico ajuda no grave: veja Cálculos › Soro e protocolos › Antibiótico estendido.'] }
       ],
       sempre: ['Hemoculturas (2 pares) antes, sem atrasar a dose. Antibiótico na primeira hora.', 'Lactato, cristaloide 30 mL/kg se hipotensão ou lactato ≥ 4, e chame a equipe da UTI se não responder.'],
-      ref: 'Evans L et al. Surviving Sepsis Campaign, 2021.'
+      ref: 'Surviving Sepsis Campaign International Guidelines 2026 (atualiza Evans L et al., 2021).'
     },
     {
       id: 'neutropenia', titulo: 'Neutropenia febril', resumo: 'Neutrófilos < 500 (ou caindo) e febre ≥ 38,3 °C ou ≥ 38 °C por 1 h.',
