@@ -1113,6 +1113,13 @@
   VER.dpoc = [['#/gaso', 'Gasometria'], ['#/condutas/dispneia-eap', 'Dispneia e EAP'], ['#/rx/padroes', 'Raio X: padrões']];
   VER.dm = [['#/condutas/insulina', 'Insulina na enfermaria'], ['#/condutas/hipoglicemia', 'Hipoglicemia'], ['#/condutas/hiperglicemia-cad', 'CAD e EHH']];
   VER.has = [['#/condutas/pa-elevada', 'PA elevada sem emergência'], ['#/escores/renal', 'Função renal']];
+  VER.cirrose = [['#/escores/child', 'Child-Pugh'], ['#/escores/meld', 'MELD-Na'], ['#/condutas/hda', 'Sangramento digestivo'], ['#/reposicao/na', 'Sódio']];
+  VER.avc = [['#/condutas/rebaixamento', 'Rebaixamento'], ['#/escores/glasgow', 'Glasgow'], ['#/condutas/profilaxia-tev', 'Profilaxia de TEV']];
+  VER.idoso = [['#/condutas/delirium', 'Agitação e delirium'], ['#/condutas/dor', 'Dor e analgesia'], ['#/doencas/paliativos', 'Cuidados paliativos']];
+  VER.abstinencia = [['#/condutas/convulsao', 'Crise convulsiva'], ['#/reposicao/mg', 'Magnésio'], ['#/reposicao/p', 'Fósforo']];
+  VER.anemia = [['#/condutas/transfusao', 'Transfusão'], ['#/condutas/hda', 'Sangramento digestivo']];
+  VER.tireoide = [['#/condutas/fa-alta-resposta', 'FA com alta resposta'], ['#/ecg/calc', 'ECG: FC e QTc']];
+  VER.hiv = [['#/condutas/antibioticos', 'Antibióticos por foco'], ['#/gaso', 'Gasometria'], ['#/escores/curb65', 'CURB-65']];
   VER.paliativos = [['#/escores/opioide', 'Conversão de opioides'], ['#/condutas/dor', 'Dor e analgesia'], ['#/condutas/delirium', 'Agitação e delirium']];
   SECOES.doencas = (app, sub) => {
     const r = sub[0] && RT.ROTINAS.find((x) => x.id === sub[0]);

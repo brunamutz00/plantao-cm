@@ -237,6 +237,235 @@
     alarme: ['Sintoma que não cede com a dose titulada, sofrimento refratário, conflito familiar sobre o plano: acione a equipe de cuidados paliativos.'],
     ref: 'WHO Guidelines for the Pharmacological and Radiotherapeutic Management of Cancer Pain 2018. Kelley AS, Morrison RS. Palliative Care for the Seriously Ill. N Engl J Med 2015. ANCP, Manual de Cuidados Paliativos 2023.'
   }
+  ,
+  {
+    id: 'cirrose', titulo: 'Cirrose e suas complicações',
+    resumo: 'Procure o descompensador; albumina em PBE e paracentese, profilaxia e nada de nefrotóxico.',
+    busca: 'cirrose hepatopatia ascite pbe peritonite varizes encefalopatia hepatorrenal child meld albumina lactulose',
+    secoes: [
+      ['Todo dia', [
+        'Nível de consciência e flapping: encefalopatia é o que mais passa batido.',
+        'Perímetro abdominal, peso, diurese e balanço; edema de membros.',
+        'Na⁺, K⁺, creatinina (a basal do cirrótico é baixa: creatinina de 1,2 já pode ser lesão renal), INR, bilirrubina, albumina, hemograma.',
+        'Sinais de sangramento: melena, hematêmese, queda de Hb.',
+        'Calcule Child-Pugh e MELD-Na (Cálculos) na admissão e quando piorar.'
+      ]],
+      ['Descompensou? Procure a causa', [
+        'Infecção (PBE, urina, pulmão, pele), sangramento varicoso, constipação, distúrbio eletrolítico, sedativo, álcool recente, trombose de porta, hepatocarcinoma, AINE ou diurético em excesso.',
+        'Em toda internação de cirrótico com ascite: <b>paracentese diagnóstica</b>, mesmo sem febre nem dor.'
+      ]],
+      ['Ascite e PBE', [
+        'Ascite: restrição de sódio (2 g/dia), espironolactona 100 mg + furosemida 40 mg VO pela manhã, subindo na proporção 100:40 (máx. 400:160). Alvo de perda: 0,5 kg/dia sem edema, 1 kg/dia com edema.',
+        'Paracentese de alívio > 5 L: albumina 6–8 g por litro retirado.',
+        '<b>PBE</b>: polimorfonucleares ≥ 250/mm³ no líquido. Ceftriaxona 2 g EV 1x/dia por 5–7 dias + albumina 1,5 g/kg no D1 e 1 g/kg no D3 se creatinina > 1, ureia > 60 ou bilirrubina > 4.',
+        'Profilaxia secundária após PBE: norfloxacino 400 mg VO 1x/dia (ou sulfametoxazol-trimetoprima), indefinidamente.',
+        'Suspenda betabloqueador se ascite refratária com hipotensão, PBE ou hepatorrenal.'
+      ]],
+      ['Encefalopatia e sangramento', [
+        'Encefalopatia: lactulose 20–30 mL VO/SNG a cada 1–2 h até evacuar, depois ajustada para 2–3 evacuações pastosas por dia; rifaximina 550 mg 12/12 h se recorrente. Trate o precipitante. Não restrinja proteína.',
+        'Hemorragia varicosa: terlipressina + ceftriaxona + EDA em 12 h (ver Condutas › Sangramento digestivo).',
+        'Profilaxia primária de sangramento: betabloqueador não seletivo (carvedilol 6,25 mg/dia) ou ligadura.'
+      ]],
+      ['Rim e o que evitar', [
+        'Síndrome hepatorrenal: creatinina subindo sem outra causa, após suspender diurético e expandir com albumina 1 g/kg/dia por 2 dias. Tratamento: terlipressina + albumina; avalie transplante.',
+        'Evite AINE, aminoglicosídeo, contraste sem necessidade e soro fisiológico em excesso.',
+        'Hiponatremia costuma ser dilucional: restrinja água (1–1,5 L/dia) em vez de repor sódio.',
+        'Plaquetas baixas e INR alargado não significam proteção contra trombose: faça profilaxia de TEV, salvo sangramento ativo ou plaquetas < 50 mil.'
+      ]]
+    ],
+    rx: 'Cirrótico com ascite e PBE (70 kg, creatinina 1,4):\nCeftriaxona 2 g EV 1x/dia por 5–7 dias\nAlbumina humana 20% 105 g EV hoje (1,5 g/kg) e 70 g no 3º dia (1 g/kg)\nSuspender diurético e betabloqueador enquanto houver instabilidade ou lesão renal\nLactulose 20 mL VO 8/8 h, ajustar para 2–3 evacuações pastosas\nDieta com 2 g de sódio por dia; restrição hídrica se Na < 125\nNa, K, ureia, creatinina diários; perímetro abdominal e peso diários',
+    alarme: ['Encefalopatia com rebaixamento, hematêmese, creatinina subindo, hipotensão, Na < 120.'],
+    ref: 'Biggins SW et al. AASLD Guidance: Ascites, SBP and Hepatorenal Syndrome 2021. de Franchis R et al. Baveno VII 2022. EASL Clinical Practice Guidelines on Decompensated Cirrhosis 2018.'
+  },
+  {
+    id: 'avc', titulo: 'AVC na enfermaria',
+    resumo: 'Déficit novo é código AVC; depois, disfagia, PA, glicemia, profilaxia e reabilitação.',
+    busca: 'avc derrame isquemico hemorragico trombolise deficit disfagia hemiparesia nihss antiagregacao',
+    secoes: [
+      ['Déficit novo agora', [
+        'Hora em que foi visto bem pela última vez, glicemia capilar, sinais vitais, NIHSS se souber aplicar.',
+        'TC de crânio sem contraste imediata (+ angio-TC se disponível); acione o protocolo do hospital.',
+        'Trombólise até 4,5 h se elegível; trombectomia até 24 h em casos selecionados com oclusão de grande vaso.',
+        'PA: para trombolisar, < 185/110. Sem trombólise, só trate se > 220/120 (ou > 185/110 após trombólise).',
+        'Não dê antiagregante antes da TC. Corrija hipoglicemia; trate hiperglicemia acima de 180.'
+      ]],
+      ['Nas primeiras 48 h', [
+        '<b>Teste de deglutição antes de qualquer coisa pela boca</b>, inclusive remédio e água. Em caso de falha: dieta zero e sonda enteral.',
+        'Cabeceira a 30°; decúbito a 0° só em casos selecionados.',
+        'Febre: investigue e trate; antitérmico para T ≥ 37,5.',
+        'Monitorização cardíaca por pelo menos 24 h: procure FA.',
+        'Antiagregação: AAS 100–300 mg em 24–48 h. AVC menor ou AIT de alto risco: dupla antiagregação (AAS + clopidogrel) por 21 dias e depois um só.',
+        'Estatina de alta potência. Anticoagulação na FA entra depois, conforme o tamanho do infarto (geralmente entre o 3º e o 14º dia).',
+        'AVC hemorrágico: PAS alvo 130–140, reverter anticoagulante, neurocirurgia avisada, sem antiagregante.'
+      ]],
+      ['O resto da internação', [
+        'Profilaxia de TEV: compressão pneumática desde o início; enoxaparina a partir de 24–48 h no isquêmico (no hemorrágico, após 48 h com sangramento estável).',
+        'Fisioterapia, fonoaudiologia e terapia ocupacional precoces.',
+        'Prevenção de broncoaspiração, de lesão por pressão, de delirium e de constipação.',
+        'Investigação etiológica: ECG e Holter, ecocardiograma, Doppler de carótidas, perfil lipídico, HbA1c.',
+        'Humor e cognição: depressão pós-AVC é comum e tratável.'
+      ]]
+    ],
+    rx: 'AVC isquêmico, 2º dia, sem trombólise:\nDieta conforme avaliação fonoaudiológica (zero até o teste de deglutição)\nCabeceira a 30°\nAAS 100 mg VO 1x/dia\nAtorvastatina 80 mg VO à noite\nEnoxaparina 40 mg SC 1x/dia\nGlicemia capilar 6/6 h; tratar se > 180; dipirona se T ≥ 37,5 °C\nMonitorização cardíaca por 24 h; ECG diário\nFisioterapia motora e fonoaudiologia',
+    alarme: ['Piora do déficit, rebaixamento, cefaleia intensa com vômitos, anisocoria: TC de urgência.'],
+    ref: 'Powers WJ et al. 2019 AHA/ASA Guidelines for Early Management of Acute Ischemic Stroke. Greenberg SM et al. 2022 AHA/ASA Spontaneous ICH Guideline.'
+  },
+  {
+    id: 'idoso', titulo: 'Idoso frágil e demência',
+    resumo: 'Menos remédio, mais mobilidade; previna delirium, queda e perda funcional.',
+    busca: 'idoso fragil demencia delirium queda polifarmacia beers funcional imobilidade disfagia sarcopenia',
+    secoes: [
+      ['Avalie o que importa', [
+        'Funcionalidade antes da internação: andava? tomava banho sozinho? quem cuida? Isso define metas e alta.',
+        'Cognição prévia e se houve mudança aguda (delirium se instalou sobre a demência).',
+        'Risco de queda, de lesão por pressão, de broncoaspiração e de desnutrição.',
+        'Medicações: cada uma precisa de indicação atual. Idoso internado perde massa muscular e função a cada dia de cama.'
+      ]],
+      ['Prevenir delirium (vale mais que tratar)', [
+        'Óculos, aparelho auditivo, relógio e luz natural de dia; sono protegido à noite.',
+        'Acompanhante e reorientação; mobilização desde o primeiro dia.',
+        'Retire o que não precisa: sonda, acesso, monitor, contenção.',
+        'Dor tratada, intestino funcionando, bexiga esvaziando, hidratação boa.',
+        'Se precisar de medicação, ver Condutas › Agitação e delirium.'
+      ]],
+      ['Prescrição no idoso', [
+        'Evite (Beers): benzodiazepínico, prometazina, difenidramina, hidroxizina, amitriptilina, AINE, relaxante muscular, antiespasmódico, sulfonilureia de ação longa.',
+        'Comece baixo e vá devagar; ajuste tudo à função renal, lembrando que a creatinina normal engana com pouca massa muscular.',
+        'Revise se ainda faz sentido: estatina em prevenção primária no muito idoso, anti-hipertensivo em quem tem hipotensão postural, antidiabético com meta apertada, IBP crônico, bisfosfonato.',
+        'Meça a PA em pé: hipotensão postural causa queda e síncope.'
+      ]],
+      ['Demência avançada', [
+        'Recusa alimentar e perda de peso fazem parte da doença: sonda enteral não prolonga a vida nem previne aspiração. Ofereça alimentação assistida por via oral, com conforto.',
+        'Pneumonia aspirativa de repetição e disfagia marcam fase avançada: discuta metas de cuidado (ver Cuidados paliativos).',
+        'Agitação: procure causa (dor, bexiga cheia, constipação, fome, medo); medida ambiental antes de antipsicótico, que aumenta mortalidade nessa população.'
+      ]],
+      ['Antes da alta', [
+        'Compare a função atual com a de antes: se piorou, a alta precisa de reabilitação ou de mais suporte.',
+        'Receita enxuta, em letra legível, com horários claros; explique para quem cuida.',
+        'Combine quem administra a medicação, quem leva ao retorno e o que vigiar em casa.'
+      ]]
+    ],
+    rx: 'Idoso de 86 anos, internado por pneumonia, com risco de delirium:\nMobilização e sentar fora do leito 3x/dia; fisioterapia\nÓculos e aparelho auditivo em uso; acompanhante liberado dia e noite\nSuspender: clonazepam, prometazina, AINE\nDipirona 1 g VO 6/6 h fixo se dor\nBisacodil 5 mg VO à noite se 2 dias sem evacuar\nAvaliar retirada de sonda vesical e de acesso venoso hoje\nPA deitada e em pé 1x/dia; escala de risco de queda',
+    alarme: ['Delirium novo, queda, broncoaspiração, recusa alimentar persistente, perda funcional rápida.'],
+    ref: 'American Geriatrics Society Beers Criteria 2023. NICE CG103 Delirium 2023. Mitchell SL. Advanced Dementia. N Engl J Med 2015.'
+  },
+  {
+    id: 'abstinencia', titulo: 'Abstinência alcoólica',
+    resumo: 'Tiamina antes da glicose, benzodiazepínico guiado por escala, e vigie as 72 h.',
+    busca: 'abstinencia alcool alcoolica delirium tremens ciwa tiamina wernicke diazepam convulsao etilista',
+    secoes: [
+      ['Linha do tempo', [
+        'Tremor, ansiedade, sudorese, taquicardia, náusea: 6–24 h após a última dose.',
+        'Convulsão tônico-clônica: 12–48 h.',
+        'Alucinose alcoólica (alucinações com sensório preservado): 12–24 h.',
+        'Delirium tremens (confusão, agitação, febre, instabilidade autonômica): 48–96 h, mortalidade relevante. Pergunte sempre quando foi a última dose.'
+      ]],
+      ['Tratamento', [
+        '<b>Tiamina 300 mg EV/dia por 3–5 dias</b> (dose maior se suspeita de Wernicke), sempre <b>antes</b> de soro glicosado. Depois, 300 mg VO/dia.',
+        'Reponha magnésio, potássio e fósforo; vigie a síndrome de realimentação no desnutrido.',
+        'Benzodiazepínico guiado por sintomas (escala CIWA-Ar): diazepam 10–20 mg VO a cada 1–2 h enquanto houver sintomas. Hepatopata grave, idoso ou risco respiratório: lorazepam 1–2 mg.',
+        'Esquema fixo (ex.: diazepam 10 mg 6/6 h no 1º dia, reduzindo) se não houver como aplicar a escala.',
+        'Delirium tremens: doses altas e frequentes de benzodiazepínico, ambiente monitorizado, UTI se refratário. Haloperidol só como adjuvante, porque baixa o limiar convulsivo.',
+        'Hidratação conforme a clínica; não force volume.'
+      ]],
+      ['Não esqueça', [
+        'Procure o que a bebida esconde: trauma de crânio, hematoma subdural, infecção, pancreatite, hepatopatia, sangramento digestivo, distúrbio eletrolítico, hipoglicemia.',
+        'A internação é uma oportunidade: ofereça tratamento para o transtorno por uso de álcool e encaminhe (CAPS AD, grupo, ambulatório).'
+      ]]
+    ],
+    rx: 'Abstinência alcoólica, último uso há 18 h:\nTiamina 300 mg EV 1x/dia por 3 dias (antes de qualquer soro glicosado)\nDiazepam 10 mg VO a cada 1 h se CIWA-Ar ≥ 8 (reavaliar antes de cada dose)\nSulfato de magnésio 2 g + SF 0,9% 100 mL EV em 1 h\nÁcido fólico 5 mg VO 1x/dia; complexo B\nK, Mg, P, Na, glicemia; reposição conforme resultado\nMonitor se instabilidade; precauções contra queda e convulsão',
+    alarme: ['Convulsão, delirium tremens, febre alta, instabilidade autonômica, rebaixamento: considere UTI.'],
+    ref: 'The ASAM Clinical Practice Guideline on Alcohol Withdrawal Management 2020.'
+  },
+  {
+    id: 'anemia', titulo: 'Anemia no internado',
+    resumo: 'Defina o mecanismo antes de transfundir; a maioria não precisa de bolsa.',
+    busca: 'anemia hemoglobina transfusao ferro ferropriva b12 folato hemolise reticulocito vcm sangramento',
+    secoes: [
+      ['Primeiro, dois dados', [
+        'É aguda ou crônica? Compare com hemogramas anteriores. Queda rápida significa sangramento ou hemólise até prova em contrário.',
+        'Reticulócitos: baixos indicam falha de produção; altos, perda ou destruição.',
+        'VCM: micro (ferro, talassemia, doença crônica), normo (doença crônica, renal, sangramento agudo, medular), macro (B12, folato, álcool, hipotireoidismo, mielodisplasia, fármacos).'
+      ]],
+      ['Investigação inicial', [
+        'Hemograma com plaquetas e leucócitos, reticulócitos, ferritina, saturação de transferrina, B12, ácido fólico, função renal, TSH.',
+        'Hemólise: LDH alto, haptoglobina baixa, bilirrubina indireta alta, Coombs direto, esquizócitos no esfregaço.',
+        'Sangue oculto nas fezes e toque retal; pense em perda digestiva no idoso e em quem usa AAS, anticoagulante ou AINE.',
+        'Cuidado com a anemia iatrogênica: coleta diária desnecessária tira muito sangue ao longo da internação.'
+      ]],
+      ['Tratamento', [
+        'Ferropriva: sulfato ferroso 40–60 mg de ferro elementar VO em dias alternados (absorve melhor que diariamente), longe de leite, café e IBP, por 3 meses após normalizar. Ferro EV se intolerância, má absorção, DRC, IC ou necessidade rápida.',
+        'Toda anemia ferropriva em adulto pede investigação da causa; no homem e na mulher pós-menopausa, endoscopia e colonoscopia.',
+        'B12 ou folato: reponha e procure a causa (gastrite atrófica, metformina, álcool, pós-cirurgia bariátrica).',
+        'Doença renal: corrija o ferro antes de pensar em eritropoetina; alvo Hb 10–11,5.',
+        'Transfusão: restritiva, Hb < 7 (< 8 em coronariopatia) — ver Condutas › Transfusão. Uma bolsa por vez, reavaliando.'
+      ]]
+    ],
+    rx: 'Anemia ferropriva (Hb 8,9, ferritina 8), estável:\nSulfato ferroso 40 mg de ferro elementar VO em dias alternados, em jejum, com suco cítrico\nSuspender IBP sem indicação; evitar café e leite junto do ferro\nPesquisa de sangue oculto nas fezes; programar endoscopia e colonoscopia\nHemograma e reticulócitos em 2 semanas\nSem indicação de transfusão no momento',
+    alarme: ['Queda rápida de Hb, instabilidade, sangramento ativo, pancitopenia, esquizócitos (microangiopatia).'],
+    ref: 'Camaschella C. Iron Deficiency. Blood 2019. Carson JL et al. AABB RBC Transfusion Guidelines. JAMA 2023.'
+  },
+  {
+    id: 'tireoide', titulo: 'Tireoide no internado',
+    resumo: 'TSH isolado no doente agudo engana; trate tireotoxicose grave e mixedema, não o exame.',
+    busca: 'tireoide tsh t4 hipotireoidismo hipertireoidismo tireotoxicose crise tireotoxica mixedema levotiroxina amiodarona',
+    secoes: [
+      ['Quando pedir', [
+        'FA de início recente, taquicardia sem explicação, IC descompensada sem causa, emagrecimento, delirium, hipotermia inexplicada, uso de amiodarona ou lítio.',
+        'Não peça de rotina em todo internado: a doença aguda altera os exames (síndrome do doente eutireoidiano, com T3 baixo e TSH variável). Se possível, repita depois da alta.'
+      ]],
+      ['Hipotireoidismo', [
+        'Levotiroxina em jejum, 30–60 min antes do café, longe de ferro, cálcio, IBP e sonda enteral com dieta.',
+        'Dose plena 1,6 µg/kg/dia; em idoso ou coronariopata, comece com 25–50 µg/dia e suba a cada 4–6 semanas.',
+        'Não reavalie o TSH antes de 6 semanas: mudar a dose toda semana não funciona.',
+        '<b>Coma mixedematoso</b> (raro e grave): hipotermia, bradicardia, hiponatremia, rebaixamento. Levotiroxina EV, hidrocortisona 100 mg EV 8/8 h antes do hormônio (insuficiência adrenal associada), aquecimento passivo, UTI.'
+      ]],
+      ['Tireotoxicose', [
+        'Betabloqueador para sintomas: propranolol 20–40 mg VO 6/6 h (controla tremor, taquicardia e conversão periférica).',
+        'Metimazol 10–30 mg/dia (primeira escolha); propiltiouracil no primeiro trimestre da gestação e na crise.',
+        '<b>Crise tireotóxica</b> (febre, taquiarritmia, agitação ou rebaixamento, IC): propiltiouracil, iodo (Lugol) pelo menos 1 h depois da tionamida, betabloqueador e hidrocortisona 100 mg EV 8/8 h; UTI e procure o gatilho (infecção, cirurgia, contraste, suspensão do tratamento).',
+        'Amiodarona pode causar tanto hipo quanto hipertireoidismo: avalie com endocrinologia antes de suspender.'
+      ]]
+    ],
+    rx: 'Tireotoxicose sintomática com FA de alta resposta:\nPropranolol 40 mg VO 8/8 h (se sem broncoespasmo e sem IC descompensada)\nMetimazol 20 mg VO 1x/dia\nTSH, T4 livre, T3; hemograma e função hepática antes da tionamida\nECG e monitorização; avaliar anticoagulação (CHA₂DS₂-VA)\nEncaminhar à endocrinologia',
+    alarme: ['Febre com taquiarritmia e agitação (crise tireotóxica), hipotermia com rebaixamento (mixedema): UTI.'],
+    ref: 'Ross DS et al. ATA Guidelines for Hyperthyroidism 2016. Jonklaas J et al. ATA Guidelines for Hypothyroidism Treatment 2014.'
+  },
+  {
+    id: 'hiv', titulo: 'HIV na enfermaria',
+    resumo: 'Não suspenda a TARV; o CD4 define o que procurar, e há armadilhas de interação.',
+    busca: 'hiv aids tarv antirretroviral cd4 carga viral oportunista pneumocistose tuberculose criptococo toxoplasmose',
+    secoes: [
+      ['Na admissão', [
+        'Está em uso de TARV? Qual esquema, há quanto tempo, com adesão? <b>Mantenha a TARV durante a internação</b>, salvo impossibilidade de via oral ou toxicidade grave — interromper gera resistência.',
+        'Último CD4 e última carga viral: é o que orienta o diagnóstico diferencial.',
+        'Profilaxias em uso (sulfametoxazol-trimetoprima) e vacinas.'
+      ]],
+      ['O que procurar por faixa de CD4', [
+        'CD4 > 500: mesmas doenças da população geral; lembre de tuberculose em qualquer nível de CD4.',
+        'CD4 200–500: tuberculose, pneumonia bacteriana de repetição, herpes-zóster, candidíase oral.',
+        'CD4 < 200: pneumocistose, toxoplasmose cerebral, candidíase esofágica, criptococose.',
+        'CD4 < 100: criptococo (meningite), citomegalovírus (retinite, colite), complexo Mycobacterium avium, leucoencefalopatia multifocal progressiva.',
+        'Febre sem foco com CD4 baixo: hemocultura, hemocultura para micobactéria, radiografia e TC de tórax, fundo de olho, pesquisa de criptococo (antígeno sérico), TC de crânio antes da punção lombar se houver déficit focal.'
+      ]],
+      ['Quadros frequentes', [
+        'Pneumocistose: dispneia aos esforços de instalação subaguda, radiografia pouco alterada com hipoxemia desproporcional, LDH alto. Sulfametoxazol-trimetoprima em dose alta por 21 dias; corticoide se PaO₂ < 70 mmHg em ar ambiente ou gradiente A-a > 35.',
+        'Tuberculose: investigue sempre; o quadro pode ser atípico e extrapulmonar com CD4 baixo.',
+        'Toxoplasmose cerebral: lesões com realce em anel; trate empiricamente e reavalie em 10–14 dias.',
+        'Meningite criptocócica: punção com medida da pressão de abertura; punções de alívio repetidas salvam vida.',
+        'Síndrome inflamatória de reconstituição imune: piora paradoxal semanas após iniciar a TARV; não é falha do tratamento.'
+      ]],
+      ['Armadilhas', [
+        'Interações: rifampicina com inibidores de protease e com dolutegravir (ajuste de dose), antiácidos e cálcio reduzem a absorção de dolutegravir, estatinas, anticonvulsivantes, antifúngicos azólicos. Confira cada fármaco novo.',
+        'Ajuste à função renal (tenofovir) e à hepática.',
+        'Sigilo: só registre e comente o diagnóstico com quem cuida diretamente.',
+        'Acione a infectologia cedo nos casos com CD4 baixo ou doença oportunista.'
+      ]]
+    ],
+    rx: 'Pneumocistose provável, CD4 60, PaO₂ 62 mmHg (70 kg):\nSulfametoxazol-trimetoprima 15–20 mg/kg/dia de trimetoprima, EV ou VO, divididos 6/6 h, por 21 dias\nPrednisona 40 mg VO 12/12 h por 5 dias, depois 40 mg/dia por 5 dias e 20 mg/dia até o 21º dia\nManter a TARV em uso\nO₂ para SpO₂ ≥ 92%; gasometria arterial\nHemograma, função renal, K⁺ e LDH; investigar tuberculose\nAcionar infectologia',
+    alarme: ['Hipoxemia progressiva, rebaixamento, déficit focal, cefaleia com rigidez de nuca, febre persistente sem foco.'],
+    ref: 'Ministério da Saúde. Protocolo Clínico e Diretrizes Terapêuticas para Manejo da Infecção pelo HIV em Adultos, 2018 (atualizações). NIH/CDC/IDSA Guidelines for Opportunistic Infections in Adults with HIV, 2024.'
+  }
   ];
 
   const api = { DOENCAS };
