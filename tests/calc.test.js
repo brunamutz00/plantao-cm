@@ -201,6 +201,17 @@ t('Condutas: ids únicos, grupo válido, campos obrigatórios', () => {
   for (const g of Object.keys(CD.GRUPOS)) if (!CD.CONDUTAS.some((c) => c.grupo === g)) throw new Error('grupo sem conduta ' + g);
 });
 
+/* Ferro */
+t('Ganzoni: 70 kg, Hb 8 para 13, reserva 500 = 1.340 mg', () => {
+  perto(C.ferroGanzoni(70, 8, 13), 1340, 0.01);
+});
+t('Ganzoni: peso < 35 kg usa reserva de 15 mg/kg', () => {
+  perto(C.ferroGanzoni(30, 9, 13, null), 30 * 4 * 2.4 + 450, 0.01);
+});
+t('Ganzoni: Hb já no alvo devolve só a reserva', () => {
+  perto(C.ferroGanzoni(70, 13, 13), 500, 0.01);
+});
+
 /* Soros */
 t('Manutenção 70 kg: Holliday-Segar 2.500 mL/dia e 25–30 mL/kg = 1.750–2.100', () => {
   const m = C.manutencaoHidrica(70);

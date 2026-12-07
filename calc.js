@@ -422,6 +422,14 @@
     return { total, alto: total >= 4, nivel: total >= 4 ? 'atencao' : 'ok' };
   }
 
+  /* Déficit total de ferro (Ganzoni): peso × (Hb alvo − Hb atual) × 2,4 + reserva.
+     Reserva: 500 mg no adulto (15 mg/kg se peso < 35 kg). */
+  function ferroGanzoni(peso, hbAtual, hbAlvo, reserva) {
+    if (!(peso > 0) || !(hbAtual >= 0) || !(hbAlvo > 0)) return NaN;
+    const res = reserva != null ? reserva : (peso < 35 ? peso * 15 : 500);
+    return Math.max(0, peso * (hbAlvo - hbAtual) * 2.4 + res);
+  }
+
   /* ---------------- soros e gotejamento ----------------
      Necessidade hídrica de manutenção no adulto. Holliday-Segar (regra 100/50/20 por dia)
      e a regra prática de 25–30 mL/kg/dia, que costuma ser menor e mais segura em adulto.
@@ -578,7 +586,7 @@
     fcPorRR, qtc, qtModificadoQRSLargo, classificaQTc, eixo,
     news2, qsofa, curb65, wellsTEP, wellsTVP, padua,
     UNIDADES, concentracao, doseParaMlh, mlhParaDose,
-    manutencaoHidrica, gotas, velocidade, tempoInfusao, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
+    manutencaoHidrica, gotas, velocidade, tempoInfusao, ferroGanzoni, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
     converteCorticoide, converteOpioide
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Calc;

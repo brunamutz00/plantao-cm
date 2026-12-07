@@ -8,6 +8,7 @@
   const INF = window.Infusoes;
   const RT = window.Rotinas;
   const DS = window.Doses;
+  const PR = window.Protocolos;
   // Página de IA no claude.ai (usa a assinatura de quem abre; nada passa por este app)
   const IA_URL = 'https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr';
 
@@ -779,7 +780,7 @@
      ================================================================ */
   const ESC = {};
   const ESC_LISTA = [
-    ['soro', 'Soro e gotejamento', 'Manutenção pelo peso, mL/h, gotas/min e tempo de bolsa', 'Infusões e doses', '#/soro'],
+    ['soro', 'Soro e protocolos', 'Manutenção, hipercalcemia, ferro EV, contraste, colonoscopia', 'Infusões e doses', '#/soro'],
     ['bomba', 'Drogas em infusão', 'Dose ↔ mL/h, com a diluição do serviço', 'Infusões e doses'],
     ['doses', 'Doses e diluições', 'Ajuste renal e como diluir os EV mais usados', 'Infusões e doses', '#/doses'],
     ['renal', 'Função renal', 'CKD-EPI 2021 e Cockcroft-Gault', 'Infusões e doses'],
@@ -1162,7 +1163,15 @@
   /* ================================================================
      SOROS E GOTEJAMENTO
      ================================================================ */
-  SECOES.soro = (app) => {
+  const SORO_SUB = [['manutencao', 'Manutenção'], ['hipercalcemia', 'Hipercalcemia'], ['ferro', 'Ferro EV'], ['atb', 'Antibiótico estendido'], ['contraste', 'Contraste'], ['colono', 'Colonoscopia']];
+  SECOES.soro = (app, sub) => {
+    const k = SORO_SUB.some(([x]) => x === sub[0]) ? sub[0] : 'manutencao';
+    app.innerHTML = seg('soro', SORO_SUB, k) + '<div id="ficha"></div>';
+    ({ manutencao: soroManutencao, hipercalcemia: soroHiperCa, ferro: soroFerro, atb: soroAtb, contraste: soroContraste, colono: soroColono })[k]($('#ficha', app));
+  };
+  const gtt = (mlh) => `${fmt(mlh, 0)} mL/h (${fmt(C.gotas(mlh).macro, 0)} gotas/min)`;
+
+  function soroManutencao(app) {
     app.innerHTML = `<section class="card" id="c-man">
         <h2>Soro de manutenção</h2>
         <p class="lede">Para quem não está comendo nem bebendo. Quem se alimenta não precisa de soro: hidratação desnecessária congestiona, dilui o sódio e prende no leito.</p>
@@ -1174,6 +1183,7 @@
         <div class="chks">${chk('restr', 'Restrição: IC, DRC, cirrose, hiponatremia ou idoso frágil')}${chk('semk', 'Sem potássio (K⁺ alto, DRC ou anúria)')}</div>
         <div class="res" data-out></div>
       </section>
+      <section class="card"><h3>Reposição de eletrólitos</h3><p class="small mut" style="margin-bottom:6px">Com cálculo de velocidade, concentração e limite por acesso.</p><p class="ver"><a href="#/reposicao/k">Hipocalemia</a><a href="#/reposicao/hiperk">Hipercalemia</a><a href="#/reposicao/mg">Magnésio</a><a href="#/reposicao/na">Sódio</a><a href="#/reposicao/ca">Cálcio</a><a href="#/reposicao/p">Fósforo</a></p></section>
       <section class="card" id="c-vel">
         <h2>Velocidade e gotejamento</h2>
         <p class="lede">Equipo comum: 20 gotas por mL. Microgotas: 60 por mL, e aí gotas/min é o mesmo número de mL/h.</p>
@@ -1256,7 +1266,167 @@
         ['Termina em', horas >= 24 ? fmt(horas / 24, 1) + ' dia(s)' : fmt(horas * 60, 0) + ' min']
       ]) + st('info', 'Por gravidade, gotas/min ≈ mL/h ÷ 3. Confira o gotejamento à beira do leito: a velocidade muda com a posição do braço e a altura do frasco.');
     });
-  };
+  }
+
+  /* ---------- hipercalcemia ---------- */
+  function soroHiperCa(app) {
+    app.innerHTML = `<section class="card" id="c-hca">
+        <h2>Hidratação na hipercalcemia</h2>
+        <p class="lede">A hipercalcemia causa poliúria e desidratação, e a desidratação piora a hipercalcemia. Soro é o primeiro passo; o bisfosfonato é o que resolve, mas demora 2–4 dias.</p>
+        <div class="grid">
+          ${inp('peso', 'Peso', 'kg', { pac: 'peso' })}
+          ${inp('ca', 'Ca total', 'mg/dL', { ph: '13,2' })}
+          ${inp('alb', 'Albumina', 'g/dL', { ph: '3,2' })}
+          ${inp('cr', 'Creatinina', 'mg/dL', { pac: 'cr' })}
+        </div>
+        <div class="chks">${chk('ic', 'IC, DRC ou idoso frágil (hidratar mais devagar)')}${chk('sint', 'Sintomática: confusão, vômito, desidratação, arritmia')}</div>
+        <div class="res" data-out></div>
+      </section>`;
+    montaFicha($('#c-hca', app), 'soro-hca', (r) => {
+      const peso = N(r, 'peso'), ca = N(r, 'ca'), alb = N(r, 'alb'), cr = N(r, 'cr');
+      const ic = K(r, 'ic'), sint = K(r, 'sint');
+      if (!okn(peso) || !okn(ca)) return falta('Preencha peso e cálcio total.');
+      const cac = okn(alb) ? C.calcioCorrigido(ca, alb) : ca;
+      const grave = cac >= 14, moderada = cac >= 12;
+      const taxa = ic ? 125 : (grave || sint ? 275 : 200);
+      const calc = peso * 4;
+      const out = [];
+      out.push(kv([
+        ['Ca corrigido', okn(alb) ? fmt(cac, 1) + ' mg/dL' : fmt(ca, 1) + ' mg/dL (sem albumina)'],
+        ['Gravidade', grave ? 'Grave (≥ 14)' : moderada ? 'Moderada (12–14)' : 'Leve (< 12)'],
+        ['Hidratação', gtt(taxa)],
+        ['Alvo', 'diurese 100–150 mL/h']
+      ]));
+      if (!moderada && !sint) {
+        out.push(sti('ok', 'Hipercalcemia leve e assintomática: hidratação por via oral, suspender o que a causa (tiazídico, carbonato de cálcio, vitamina D, lítio) e investigar. Não precisa de soro em bomba nem de bisfosfonato de urgência.'));
+      } else {
+        out.push(sti(grave ? 'perigo' : 'atencao', `${grave ? 'Hipercalcemia grave' : 'Hipercalcemia moderada sintomática'}: hidrate, acrescente calcitonina para as primeiras 48 h e bisfosfonato para a resposta duradoura.`));
+        out.push(rx(`SF 0,9% EV contínuo a ${gtt(taxa)} nas primeiras 24–48 h (alvo de diurese 100–150 mL/h)\nCalcitonina ${fmt(calc, 0)} UI (4 UI/kg) SC ou IM 12/12 h por 48 h\nÁcido zoledrônico 4 mg + SF 0,9% 100 mL EV em 15 min${okn(cr) && cr > 1.5 ? ' — reduzir a dose ou preferir denosumabe 60 mg SC se ClCr < 30' : ''}\nSuspender tiazídico, carbonato de cálcio, vitamina D, lítio e dieta rica em cálcio\nBalanço hídrico e diurese horária; Ca, Na, K, Mg, fósforo e creatinina de 12/12 h`));
+      }
+      out.push(st('info', ul([
+        'Furosemida só se houver sobrecarga de volume: não é tratamento da hipercalcemia e piora a desidratação se usada cedo.',
+        'Hemodiálise se hipercalcemia grave com insuficiência renal ou IC que impede hidratar.',
+        'Corticoide (prednisona 20–40 mg/dia) serve na hipercalcemia por linfoma, mieloma, sarcoidose ou intoxicação por vitamina D.',
+        'Causas: malignidade (a mais comum no internado, costuma ser aguda e alta) e hiperparatireoidismo (crônica e mais branda). Peça PTH.',
+        'ECG: QT curto; cuidado com digoxina, que fica mais tóxica.'
+      ])));
+      return out.join('');
+    });
+  }
+
+  /* ---------- ferro EV ---------- */
+  function soroFerro(app) {
+    app.innerHTML = `<section class="card" id="c-fe">
+        <h2>Reposição de ferro EV</h2>
+        <p class="lede">Dose total pela fórmula de Ganzoni. Ferro EV quando há intolerância ou falha do oral, má absorção, DRC, IC, perda contínua ou necessidade rápida.</p>
+        <div class="grid">
+          ${inp('peso', 'Peso', 'kg', { pac: 'peso' })}
+          ${inp('hb', 'Hb atual', 'g/dL', { ph: '8,4' })}
+          ${inp('alvo', 'Hb alvo', 'g/dL', { val: '13' })}
+          ${sel('apres', 'Apresentação', [['sacarato', 'Sacarato (200 mg por sessão)'], ['carboxi', 'Carboximaltose (até 1.000 mg)']], { val: 'sacarato' })}
+        </div>
+        <div class="res" data-out></div>
+      </section>`;
+    montaFicha($('#c-fe', app), 'soro-fe', (r) => {
+      const peso = N(r, 'peso'), hb = N(r, 'hb'), alvo = N(r, 'alvo'), apres = V(r, 'apres');
+      if (!okn(peso) || !okn(hb) || !okn(alvo)) return falta('Preencha peso, Hb atual e Hb alvo.');
+      const total = Math.round(C.ferroGanzoni(peso, hb, alvo) / 50) * 50;
+      const porSessao = apres === 'carboxi' ? Math.min(1000, Math.round(peso * 20 / 100) * 100) : 200;
+      const n = Math.max(1, Math.ceil(total / porSessao));
+      const out = [];
+      out.push(`<div class="big"><b>${fmt(total, 0)}</b><span class="u">mg de ferro no total</span></div>`);
+      out.push(kv([
+        ['Fórmula', `${fmt(peso, 0)} kg × (${fmt(alvo, 1)} − ${fmt(hb, 1)}) × 2,4 + ${peso < 35 ? fmt(peso * 15, 0) : '500'} mg de reserva`],
+        ['Por aplicação', fmt(porSessao, 0) + ' mg'],
+        ['Aplicações', `${n} (sacarato: até 3 por semana)`]
+      ]));
+      out.push(rx(apres === 'carboxi'
+        ? `Ferro carboximaltose ${fmt(porSessao, 0)} mg + SF 0,9% 250 mL EV em 15–30 min\nRepetir em 7 dias se faltar dose para completar ${fmt(total, 0)} mg\nObservar 30 min após a infusão`
+        : `Ferro sacarato 200 mg + SF 0,9% 200 mL EV em 30 min\n${n} aplicação(ões), até 3 vezes por semana (total de ${fmt(total, 0)} mg)\nObservar 30 min após a infusão; não diluir em soro glicosado`));
+      out.push(st('info', ul([
+        'Não use em infecção ativa se der para adiar; não misture em soro glicosado.',
+        'Reação de hipersensibilidade é rara mas existe: observe os primeiros 30 min e tenha adrenalina por perto.',
+        'Não dose ferritina na semana seguinte à infusão: vem falsamente alta. Reavalie hemograma e ferritina em 4 semanas.',
+        'Toda anemia ferropriva em adulto precisa de investigação da causa, mesmo tratando o ferro.',
+        'Hb alvo usual: 12 g/dL na mulher, 13 g/dL no homem; na DRC, 10–11,5 g/dL.'
+      ])));
+      return out.join('');
+    });
+  }
+
+  /* ---------- antibiótico em infusão estendida ---------- */
+  function soroAtb(app) {
+    app.innerHTML = `<section class="card">
+        <h2>Antibiótico em infusão estendida</h2>
+        <p class="lede">Betalactâmico mata pelo tempo acima da CIM: correr em 3–4 h, em vez de 30 min, aumenta esse tempo sem mudar a dose.</p>
+        <ul class="list">${PR.ATB_ESTENDIDA.map(([n, t]) => `<li><b>${n}.</b> ${t}</li>`).join('')}</ul>
+        ${st('info', ul(PR.ATB_NOTAS))}
+      </section>
+      <section class="card" id="c-atbv">
+        <h2>Velocidade da infusão</h2>
+        <div class="grid">${inp('vol', 'Volume', 'mL', { val: '100' })}${inp('horas', 'Correr em', 'h', { val: '4' })}</div>
+        <div class="res" data-out></div>
+      </section>`;
+    montaFicha($('#c-atbv', app), 'soro-atbv', (r) => {
+      const vol = N(r, 'vol'), horas = N(r, 'horas');
+      if (!okn(vol) || !okn(horas) || horas <= 0) return falta('Preencha volume e tempo.');
+      const mlh = C.velocidade({ volume: vol, horas });
+      return `<div class="big"><b>${fmt(mlh, 0)}</b><span class="u">mL/h · ${fmt(C.gotas(mlh).macro, 0)} gotas/min</span></div>` +
+        rx(`Piperacilina-tazobactam 4,5 g + SF 0,9% ${fmt(vol, 0)} mL EV em ${fmt(horas, 1)} h, a ${gtt(mlh)}, a cada 8 h\nPrimeira dose: 4,5 g + SF 0,9% 100 mL EV em 30 min`, 'Exemplo de prescrição');
+    });
+  }
+
+  /* ---------- contraste ---------- */
+  function soroContraste(app) {
+    app.innerHTML = `<section class="card" id="c-ct">
+        <h2>Hidratação antes do contraste</h2>
+        <p class="lede">Só o soro tem evidência. N-acetilcisteína e bicarbonato não são mais recomendados. Exame urgente e necessário não se adia por causa do rim.</p>
+        <div class="grid">
+          ${inp('peso', 'Peso', 'kg', { pac: 'peso' })}
+          ${inp('tfg', 'TFG estimada', 'mL/min/1,73 m²', { ph: '38' })}
+        </div>
+        <div class="chks">${chk('ic', 'IC ou congestão (hidratar com cautela)')}${chk('urg', 'Exame hoje: tempo curto para hidratar')}${chk('metf', 'Usa metformina')}</div>
+        <div class="res" data-out></div>
+      </section>`;
+    montaFicha($('#c-ct', app), 'soro-ct', (r) => {
+      const peso = N(r, 'peso'), tfg = N(r, 'tfg'), ic = K(r, 'ic'), urg = K(r, 'urg'), metf = K(r, 'metf');
+      if (!okn(peso)) return falta('Preencha o peso (e a TFG, se tiver).');
+      const risco = okn(tfg) ? (tfg < 30 ? 'alto' : tfg < 45 ? 'intermediário' : 'baixo') : 'desconhecido';
+      const out = [];
+      if (risco === 'baixo') {
+        out.push(sti('ok', 'TFG ≥ 45: risco baixo. Hidratação oral e evitar outros nefrotóxicos bastam na maioria dos casos.'));
+      } else {
+        const taxa = ic ? peso * 0.5 : peso * 1;
+        const taxaUrg = ic ? peso * 1.5 : peso * 3;
+        out.push(kv([
+          ['Risco de nefropatia', risco + (okn(tfg) ? ` (TFG ${fmt(tfg, 0)})` : '')],
+          ['Esquema programado', `${gtt(taxa)} por 6–12 h antes e 6–12 h depois`],
+          ['Se o exame é hoje', `${gtt(taxaUrg)} na hora anterior, depois ${gtt(taxa)} por 4–6 h`]
+        ]));
+        out.push(rx(urg
+          ? `SF 0,9% EV a ${gtt(taxaUrg)} na hora que antecede o exame\nDepois SF 0,9% EV a ${gtt(taxa)} por 4–6 h\nSuspender AINE e outros nefrotóxicos\nCreatinina 48 h após o contraste`
+          : `SF 0,9% EV a ${gtt(taxa)} por 6–12 h antes do exame e por 6–12 h depois\nSuspender AINE e outros nefrotóxicos\nCreatinina 48 h após o contraste`));
+      }
+      const notas = [
+        'Suspenda AINE, aminoglicosídeo e outros nefrotóxicos; não é preciso suspender iECA ou BRA de rotina, mas não inicie agora.',
+        'Creatinina 48 h depois em quem tem TFG < 45 ou outro fator de risco.',
+        'Vigie congestão durante a hidratação em IC: pare ao primeiro sinal.',
+        'N-acetilcisteína, bicarbonato e furosemida profilática não previnem nefropatia por contraste.'
+      ];
+      if (metf) notas.unshift('Metformina: suspenda no dia do exame e por 48 h depois se TFG < 30 ou se houver lesão renal aguda; retome com a creatinina conferida.');
+      out.push(st('info', ul(notas)));
+      return out.join('');
+    });
+  }
+
+  /* ---------- colonoscopia ---------- */
+  function soroColono(app) {
+    app.innerHTML = `<section class="card"><h2>Preparo para colonoscopia</h2><p class="lede">No internado, o preparo desidrata e mexe com eletrólitos: ele é parte da prescrição, não só do exame.</p></section>` +
+      PR.COLONO.map((g, i) => `<section class="card" data-rot="${i}"><h3>${g[0]}</h3>${checklist(g[1].map((t) => [t, '']), 'colono' + i)}</section>`).join('') +
+      rx('Preparo com PEG (modelo — siga a rotina da endoscopia do serviço)\nDieta sem resíduos a partir de ____; líquidos claros a partir da véspera\nPolietilenoglicol: metade do volume às 18 h da véspera e metade 4–6 h antes do exame, 250 mL a cada 15 min\nOndansetrona 4 mg VO 30 min antes de cada etapa do preparo, se náusea\nSF 0,9% 1.000 mL EV durante o preparo (idoso, DRC, IC ou baixa aceitação de líquidos)\nJejum de sólidos 6–8 h; líquidos claros até 2 h antes\nSuspender: sulfato ferroso (5 dias antes), iSGLT2 (3 dias antes), ____\nInsulina: ____ (metade da basal, sem prandial no jejum)\nNa, K e creatinina na manhã seguinte ao exame', 'Modelo para copiar e adaptar') +
+      st('atencao', 'Fosfato de sódio: evite em idoso, DRC, IC, cirrose e em uso de iECA, BRA ou diurético. Manitol: evite em DRC e IC, e confirme com a endoscopia se haverá polipectomia com eletrocautério.');
+    $$('[data-rot]', app).forEach((el, i) => bindChecklist(el, 'colono' + i));
+  }
 
   /* ================================================================
      DOSES E DILUIÇÕES
