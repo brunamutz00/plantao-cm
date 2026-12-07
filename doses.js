@@ -119,6 +119,70 @@
     obs: ['Hidrate bem: cristaliza no túbulo e causa lesão renal se correr rápido ou em desidratado.', 'Neurotoxicidade em DRC sem ajuste.']
   },
 
+  /* ---------------- soros e eletrólitos EV ---------------- */
+  {
+    nome: 'SF 0,9% e Ringer lactato', classe: 'Soros e eletrólitos EV', busca: 'soro fisiologico cristaloide expansao hidratacao ringer volume',
+    dose: 'Expansão: 500 mL rápido, reavaliando. Reposição de perdas: conforme o que se perde. Manutenção: ver Cálculos › Soro e gotejamento',
+    renal: [['Qualquer', 'Sem ajuste de dose, mas reavalie o volume todo dia: em DRC e IC, sobrecarga é fácil e difícil de desfazer.']],
+    ev: { diluente: '—', volume: '500–1.000 mL', tempo: 'expansão em 15–30 min; manutenção conforme o cálculo' },
+    obs: ['SF 0,9% tem 154 mEq/L de sódio e de cloro: em grande volume causa acidose hiperclorêmica. Para ressuscitação, prefira Ringer lactato.', 'Ringer lactato tem cálcio: não corra junto com ceftriaxona nem com hemocomponentes.', 'Quem come e bebe não precisa de soro.']
+  },
+  {
+    nome: 'Glicose 50% e SG 10%', classe: 'Soros e eletrólitos EV', busca: 'glicose hipoglicemia glicosado sg10 sg50 hgt',
+    dose: 'Hipoglicemia: 30–50 mL de glicose 50% EV em bolus. Manutenção após: SG 10% 50–100 mL/h',
+    renal: [['Qualquer', 'Sem ajuste.']],
+    ev: { diluente: 'glicose 50% pode ser dada pura em veia calibrosa', volume: '—', tempo: 'bolus lento; SG 10% em bomba ou gotejamento' },
+    obs: ['Tiamina 100 mg EV antes da glicose em etilista ou desnutrido.', 'Hipoglicemia por sulfonilureia ou DRC recorre por horas: mantenha SG 10% e observe por 24 h.', 'Glicose concentrada esclerosa veia periférica fina.']
+  },
+  {
+    nome: 'Cloreto de potássio 19,1%', classe: 'Soros e eletrólitos EV', busca: 'kcl potassio hipocalemia reposicao ampola',
+    dose: '2,56 mEq/mL (ampola de 10 mL = 25,6 mEq). Cálculo completo em Reposição › K⁺',
+    renal: [['DRC ou oligúria', 'Reponha com cautela, em dose menor, com K⁺ e ECG mais frequentes.']],
+    ev: { diluente: 'SF 0,9% (não use soro glicosado: a glicose joga potássio para dentro da célula)', volume: 'periférico até 40–60 mEq/L', tempo: 'periférico até 10 mEq/h; central até 20 mEq/h com monitor' },
+    obs: ['Nunca em bolus: parada cardíaca.', 'Corrija o magnésio junto, senão o potássio não sobe.', 'Arde na veia: dilua mais ou reduza a velocidade.']
+  },
+  {
+    nome: 'Sulfato de magnésio 50%', classe: 'Soros e eletrólitos EV', busca: 'magnesio mgso4 hipomagnesemia torsades asma',
+    dose: '1–2 g EV em 1–2 h (reposição); 2 g em 15–20 min em torsades, crise asmática ou arritmia',
+    renal: [['> 30', 'Dose usual'], ['< 30', 'Metade da dose, com dosagem de magnésio e vigilância de reflexos']],
+    ev: { diluente: 'SF 0,9% ou SG 5%', volume: '100 mL', tempo: '1 g por hora na reposição; 20 min na urgência' },
+    obs: ['Intoxicação: perda do reflexo patelar, sonolência, bradipneia, bloqueio. Antídoto: gluconato de cálcio.', 'Infusão rápida causa calor, rubor e hipotensão.']
+  },
+  {
+    nome: 'Gluconato de cálcio 10%', classe: 'Soros e eletrólitos EV', busca: 'calcio hipocalcemia hipercalemia estabilizar membrana tetania',
+    dose: 'Hipocalcemia sintomática: 1–2 ampolas de 10 mL em 10–20 min. Hipercalemia com alteração no ECG: 10–20 mL em 2–5 min',
+    renal: [['Qualquer', 'Sem ajuste; na DRC vigie o produto cálcio-fósforo.']],
+    ev: { diluente: 'SG 5% ou SF 0,9%', volume: '50–100 mL (pode ser puro e lento na urgência)', tempo: '10–20 min; 2–5 min na hipercalemia com ECG alterado' },
+    obs: ['Não corra junto com bicarbonato nem com ceftriaxona: precipita.', 'Extravasamento causa necrose.', 'Em uso de digoxina, corra mais devagar e diluído.']
+  },
+  {
+    nome: 'Bicarbonato de sódio 8,4%', classe: 'Soros e eletrólitos EV', busca: 'bicarbonato acidose hipercalemia 8,4 ampola',
+    dose: '1 mEq/mL. Acidose grave (pH < 7,1): 50–100 mEq diluídos. Hipercalemia com acidose: 50 mEq em 30 min',
+    renal: [['Qualquer', 'Na DRC é útil para a acidose crônica (via oral), mas vigie sobrecarga de sódio e volume.']],
+    ev: { diluente: 'SG 5% (diluir; a solução pura é hipertônica)', volume: '100–250 mL', tempo: '30–60 min' },
+    obs: ['Não corrija a acidose da cetoacidose com bicarbonato, salvo pH < 7,0.', 'Causa hipocalemia, hipocalcemia e sobrecarga de sódio.', 'Não corra na mesma via que cálcio.']
+  },
+  {
+    nome: 'NaCl 20% e salina 3%', classe: 'Soros e eletrólitos EV', busca: 'sodio hiponatremia salina hipertonica nacl 3 correcao',
+    dose: 'Hiponatremia sintomática: 100–150 mL de salina 3% em 10–20 min, até 3 vezes. Preparo e cálculo em Reposição › Na⁺',
+    renal: [['Qualquer', 'Sem ajuste; o limite é a velocidade de correção, não a função renal.']],
+    ev: { diluente: 'salina 3% = SF 0,9% 890 mL + NaCl 20% 110 mL', volume: '100–150 mL por bolus', tempo: '10–20 min por bolus' },
+    obs: ['Não ultrapasse 8–10 mEq/L de correção em 24 h: risco de desmielinização osmótica.', 'Dose o sódio a cada 4–6 h durante a correção.']
+  },
+  {
+    nome: 'Albumina humana 20%', classe: 'Soros e eletrólitos EV', busca: 'albumina paracentese pbe hepatorrenal cirrose',
+    dose: 'Paracentese > 5 L: 6–8 g por litro retirado. PBE: 1,5 g/kg no 1º dia e 1 g/kg no 3º. Frasco de 50 mL = 10 g',
+    renal: [['Qualquer', 'Sem ajuste; cuidado com sobrecarga em IC e anúria.']],
+    ev: { diluente: 'não diluir', volume: 'frasco de 50 mL (10 g)', tempo: '1–2 mL/min; mais devagar em cardiopata' },
+    obs: ['Use equipo com filtro, conforme o serviço.', 'Fora de cirrose e de plasmaférese, quase nunca é superior ao cristaloide.']
+  },
+  {
+    nome: 'Ferro sacarato EV', classe: 'Soros e eletrólitos EV', busca: 'ferro endovenoso noripurum anemia ferropriva sacarato',
+    dose: '100–200 mg por aplicação, 1–3 vezes por semana, até a dose total calculada',
+    renal: [['Qualquer', 'Sem ajuste; é a via preferida na DRC.']],
+    ev: { diluente: 'SF 0,9% (nunca glicosado)', volume: '100–250 mL', tempo: '100 mg em 15 min; 200 mg em 30 min' },
+    obs: ['Reação de hipersensibilidade: observe os primeiros 30 min.', 'Não use em infecção ativa, quando possível adiar.']
+  },
   /* ---------------- anticoagulação ---------------- */
   {
     nome: 'Enoxaparina', classe: 'Anticoagulação', busca: 'clexane heparina baixo peso profilaxia tev',

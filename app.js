@@ -158,7 +158,7 @@
   function rota() {
     const h = (location.hash || '#/condutas').slice(2).split('/');
     const sec = SECOES[h[0]] ? h[0] : 'condutas';
-    const aba = EXAMES.some(([k]) => k === sec) ? 'exames' : sec === 'doses' ? 'escores' : sec;
+    const aba = EXAMES.some(([k]) => k === sec) ? 'exames' : (sec === 'doses' || sec === 'soro') ? 'escores' : sec;
     $$('.nav a').forEach((a) => { if (a.dataset.sec === aba) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const chip = $('#pacbtn'); if (chip) chip.setAttribute('aria-current', sec === 'paciente' ? 'page' : 'false');
     // cada tela ganha um contêiner novo: os ouvintes da tela anterior morrem com ela
@@ -779,7 +779,8 @@
      ================================================================ */
   const ESC = {};
   const ESC_LISTA = [
-    ['bomba', 'Drogas em bomba', 'µg/kg/min ↔ mL/h, com a diluição do serviço', 'Infusões e doses'],
+    ['soro', 'Soro e gotejamento', 'Manutenção pelo peso, mL/h, gotas/min e tempo de bolsa', 'Infusões e doses', '#/soro'],
+    ['bomba', 'Drogas em infusão', 'Dose ↔ mL/h, com a diluição do serviço', 'Infusões e doses'],
     ['doses', 'Doses e diluições', 'Ajuste renal e como diluir os EV mais usados', 'Infusões e doses', '#/doses'],
     ['renal', 'Função renal', 'CKD-EPI 2021 e Cockcroft-Gault', 'Infusões e doses'],
     ['correcoes', 'Correções', 'Ca, Na pela glicose, osmolaridade, peso ideal', 'Infusões e doses'],
@@ -1156,6 +1157,105 @@
     form.addEventListener('input', guarda);
     form.addEventListener('change', guarda);
     $('#paclimpa', app).addEventListener('click', () => { PAC = {}; save('pcm.pac', PAC); pacResumo(); syncPacInputs(form); toast('Paciente limpo'); });
+  };
+
+  /* ================================================================
+     SOROS E GOTEJAMENTO
+     ================================================================ */
+  SECOES.soro = (app) => {
+    app.innerHTML = `<section class="card" id="c-man">
+        <h2>Soro de manutenção</h2>
+        <p class="lede">Para quem não está comendo nem bebendo. Quem se alimenta não precisa de soro: hidratação desnecessária congestiona, dilui o sódio e prende no leito.</p>
+        <div class="grid">
+          ${inp('peso', 'Peso', 'kg', { pac: 'peso' })}
+          ${sel('base', 'Solução', [['sg', 'SG 5% com eletrólitos'], ['sf', 'SF 0,9%'], ['rl', 'Ringer lactato']], { val: 'sg' })}
+          ${sel('bolsa', 'Bolsa', [['500', '500 mL'], ['1000', '1.000 mL']], { val: '1000' })}
+        </div>
+        <div class="chks">${chk('restr', 'Restrição: IC, DRC, cirrose, hiponatremia ou idoso frágil')}${chk('semk', 'Sem potássio (K⁺ alto, DRC ou anúria)')}</div>
+        <div class="res" data-out></div>
+      </section>
+      <section class="card" id="c-vel">
+        <h2>Velocidade e gotejamento</h2>
+        <p class="lede">Equipo comum: 20 gotas por mL. Microgotas: 60 por mL, e aí gotas/min é o mesmo número de mL/h.</p>
+        <div class="grid">
+          ${inp('vol', 'Volume', 'mL', { ph: '500' })}
+          ${inp('horas', 'Correr em', 'h', { ph: '8' })}
+          ${inp('mlh', 'ou velocidade', 'mL/h')}
+        </div>
+        <div class="res" data-out></div>
+      </section>`;
+
+    montaFicha($('#c-man', app), 'soro-man', (r) => {
+      const peso = N(r, 'peso');
+      if (!okn(peso) || peso <= 0) return falta('Preencha o peso.');
+      const base = V(r, 'base'), bolsa = N(r, 'bolsa'), restr = K(r, 'restr'), semk = K(r, 'semk');
+      const m = C.manutencaoHidrica(peso);
+      const alvoMin = restr ? peso * 20 : m.regraMin;
+      const alvoMax = restr ? peso * 25 : m.regraMax;
+      const alvo = (alvoMin + alvoMax) / 2;
+      const volTotal = Math.round(alvo / 100) * 100;
+      const mlh = volTotal / 24;
+      const g = C.gotas(mlh);
+      const horasBolsa = bolsa / mlh;
+      const bolsasDia = volTotal / bolsa;
+      const naAlvo = peso * 1.5, kAlvo = semk ? 0 : peso * 0.75;
+      const naPorBolsa = naAlvo / bolsasDia, kPorBolsa = kAlvo / bolsasDia;
+      const mlNacl = Math.round(naPorBolsa / CFG.nacl20.mEqPorMl);
+      const mlKcl = Math.round(kPorBolsa / CFG.kcl191.mEqPorMl);
+      const naSolucao = base === 'sf' ? 154 : base === 'rl' ? 130 : 0;
+      const naDaSolucao = naSolucao * volTotal / 1000;
+
+      const out = [];
+      out.push(`<div class="big"><b>${fmt(mlh, 0)}</b><span class="u">mL/h · ${fmt(g.macro, 0)} gotas/min · ${fmt(volTotal, 0)} mL/dia</span></div>`);
+      out.push(kv([
+        ['Necessidade', `${fmt(alvoMin, 0)}–${fmt(alvoMax, 0)} mL/dia (${restr ? '20–25' : '25–30'} mL/kg)`],
+        ['Holliday-Segar', fmt(m.hollidaySegar, 0) + ' mL/dia'],
+        ['Volume do dia', `${fmt(volTotal, 0)} mL`],
+        ['Programação', `bolsa de ${fmt(bolsa, 0)} mL trocada a cada ${fmt(horasBolsa, 1)} h (${fmt(bolsasDia, 1)} por dia)`],
+        ['Sódio', base === 'sg' ? `${fmt(naAlvo, 0)} mEq/dia (1–2 mEq/kg) = NaCl 20% ${fmt(mlNacl, 0)} mL por bolsa` : `${fmt(naDaSolucao, 0)} mEq/dia vindos da própria solução`],
+        ['Potássio', semk ? 'sem potássio' : `${fmt(kAlvo, 0)} mEq/dia (0,5–1 mEq/kg) = KCl 19,1% ${fmt(mlKcl, 0)} mL por bolsa`]
+      ]));
+      let texto;
+      if (base === 'sg') {
+        const itens = [`SG 5% ${fmt(bolsa, 0)} mL`];
+        if (naPorBolsa > 0) itens.push(`NaCl 20% ${fmt(mlNacl, 0)} mL`);
+        if (kPorBolsa > 0) itens.push(`KCl 19,1% ${fmt(mlKcl, 0)} mL`);
+        texto = `${itens.join(' + ')}\nEV a ${fmt(mlh, 0)} mL/h (${fmt(g.macro, 0)} gotas/min) — trocar a bolsa a cada ${fmt(horasBolsa, 1)} h, total de ${fmt(volTotal, 0)} mL em 24 h`;
+      } else {
+        const nome = base === 'sf' ? 'SF 0,9%' : 'Ringer lactato';
+        texto = `${nome} ${fmt(bolsa, 0)} mL${kPorBolsa > 0 ? ` + KCl 19,1% ${fmt(mlKcl, 0)} mL` : ''}\nEV a ${fmt(mlh, 0)} mL/h (${fmt(g.macro, 0)} gotas/min) — trocar a bolsa a cada ${fmt(horasBolsa, 1)} h, total de ${fmt(volTotal, 0)} mL em 24 h`;
+      }
+      out.push(rx(texto));
+      const avisos = [];
+      if (base === 'sf' && naDaSolucao > peso * 2) avisos.push(`Esse volume de SF leva ${fmt(naDaSolucao, 0)} mEq de sódio por dia, acima da necessidade (${fmt(peso * 2, 0)} mEq). Para manutenção, prefira SG 5% com eletrólitos; deixe o SF para reposição de perdas e expansão.`);
+      if (base === 'rl') avisos.push('Ringer lactato é para expansão e reposição de perdas, não para manutenção: tem pouco potássio para o dia e não tem glicose.');
+      if (!semk && kPorBolsa / bolsa * 1000 > CFG.limites.kPerifConcOk) avisos.push(`A concentração de potássio passa de ${fmt(CFG.limites.kPerifConcOk, 0)} mEq/L: use acesso central ou divida em mais bolsas.`);
+      if (avisos.length) out.push(st('atencao', ul(avisos)));
+      out.push(st('info', ul([
+        'Reavalie o soro todos os dias: assim que a pessoa come e bebe, suspenda.',
+        'Isto é manutenção. Perdas (vômito, diarreia, dreno, febre, poliúria) e desidratação se repõem à parte, com SF 0,9% ou Ringer lactato.',
+        'Só prescreva potássio com diurese presente e K⁺ sérico conhecido.',
+        'SG 5% isolado, sem eletrólitos, é água livre: causa hiponatremia.'
+      ])));
+      return out.join('');
+    });
+
+    montaFicha($('#c-vel', app), 'soro-vel', (r, ev) => {
+      const alvo = ev && ev.target ? ev.target.id : '';
+      const vol = N(r, 'vol');
+      let horas = N(r, 'horas'), mlh = N(r, 'mlh');
+      if (!okn(vol)) return falta('Digite o volume.');
+      if (alvo === 'mlh' && okn(mlh)) { horas = C.tempoInfusao({ volume: vol, mlh }); setVal(r, 'horas', fmt(horas, 1)); }
+      else if (okn(horas)) { mlh = C.velocidade({ volume: vol, horas }); setVal(r, 'mlh', fmt(mlh, 0)); }
+      else return falta('Digite o tempo ou a velocidade.');
+      const g = C.gotas(mlh);
+      return `<div class="big"><b>${fmt(mlh, 0)}</b><span class="u">mL/h</span></div>` + kv([
+        ['Macrogotas (equipo de 20 gotas/mL)', fmt(g.macro, 0) + ' gotas/min'],
+        ['Microgotas (60 por mL)', fmt(g.micro, 0) + ' microgotas/min'],
+        ['Tempo total', fmt(horas, 1) + ' h'],
+        ['Termina em', horas >= 24 ? fmt(horas / 24, 1) + ' dia(s)' : fmt(horas * 60, 0) + ' min']
+      ]) + st('info', 'Por gravidade, gotas/min ≈ mL/h ÷ 3. Confira o gotejamento à beira do leito: a velocidade muda com a posição do braço e a altura do frasco.');
+    });
   };
 
   /* ================================================================

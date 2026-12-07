@@ -201,6 +201,24 @@ t('Condutas: ids únicos, grupo válido, campos obrigatórios', () => {
   for (const g of Object.keys(CD.GRUPOS)) if (!CD.CONDUTAS.some((c) => c.grupo === g)) throw new Error('grupo sem conduta ' + g);
 });
 
+/* Soros */
+t('Manutenção 70 kg: Holliday-Segar 2.500 mL/dia e 25–30 mL/kg = 1.750–2.100', () => {
+  const m = C.manutencaoHidrica(70);
+  perto(m.hollidaySegar, 2500, 0.01); perto(m.regraMin, 1750, 0.01); perto(m.regraMax, 2100, 0.01);
+  perto(m.mlhMin, 72.9, 0.1);
+});
+t('Manutenção: eletrólitos 1–2 mEq/kg de Na e 0,5–1 de K', () => {
+  const m = C.manutencaoHidrica(60);
+  perto(m.naMin, 60, 0.01); perto(m.naMax, 120, 0.01); perto(m.kMin, 30, 0.01); perto(m.kMax, 60, 0.01);
+});
+t('Gotejamento: 90 mL/h = 30 macrogotas/min = 90 microgotas/min', () => {
+  const g = C.gotas(90); perto(g.macro, 30, 0.001); perto(g.micro, 90, 0.001);
+});
+t('Velocidade e tempo: 1.000 mL em 8 h = 125 mL/h e volta', () => {
+  perto(C.velocidade({ volume: 1000, horas: 8 }), 125, 0.001);
+  perto(C.tempoInfusao({ volume: 1000, mlh: 125 }), 8, 0.001);
+});
+
 /* Infusões */
 t('Noradrenalina 4 amp de 4 mg em 250 mL: concentração 64 µg/mL', () => {
   const c = C.concentracao({ massaAmp: 4, ampolas: 4, mlAmp: 4, diluenteMl: 234 });

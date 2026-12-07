@@ -8,8 +8,9 @@ Ferramenta de bolso para plantão de enfermaria de clínica médica, como aplica
 - **Gasometria** passo a passo: distúrbio primário, compensação, ânion gap corrigido, delta-delta, P/F, gradiente A-a, gap osmolar e texto pronto para a evolução.
 - **ECG**: frequência, QTc (Bazett, Fridericia, Framingham, Hodges; correção para QRS largo), eixo, roteiro de leitura e achados graves.
 - **Raio X de tórax**: roteiro ABCDE, posição de dispositivos, sinal da silhueta e padrões.
-- **Doses e diluições**: ajuste renal por faixa de clearance e preparo dos EV mais usados (45 fármacos), com busca.
-- **Cálculos**: drogas em bomba (13 fármacos, diluição editável, µg/kg/min ↔ mL/h), função renal (CKD-EPI 2021, Cockcroft-Gault), correções, NEWS2, qSOFA, CURB-65, Wells (TEP e TVP), Pádua, CHA₂DS₂-VA, HAS-BLED, Child-Pugh, MELD-Na, Glasgow, corticoides e opioides.
+- **Soro e gotejamento**: manutenção pelo peso (com restrição para IC, DRC e cirrose), eletrólitos por bolsa, mL/h, gotas por minuto e tempo de bolsa.
+- **Doses e diluições**: ajuste renal por faixa de clearance e preparo dos EV mais usados (54 itens, incluindo soros, eletrólitos, albumina e ferro EV), com busca.
+- **Cálculos**: drogas em infusão (13 fármacos, diluição editável, dose ↔ mL/h; enfermaria primeiro, vasoativas por último), função renal (CKD-EPI 2021, Cockcroft-Gault), correções, NEWS2, qSOFA, CURB-65, Wells (TEP e TVP), Pádua, CHA₂DS₂-VA, HAS-BLED, Child-Pugh, MELD-Na, Glasgow, corticoides e opioides.
 - **Ajustes**: apresentações da farmácia e limites de segurança editáveis.
 
 **IA**: [Plantão CM IA](https://claude.ai/artifact/GKFJgcnFyizWQFzb4UH1jr), página no claude.ai que usa a conta de quem abre (sem chave de API). Conduta em texto, leitura de foto de ECG, raio X e laudos, prescrição para copiar. O código está em `ia/index.html`. Não identifique o paciente.

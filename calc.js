@@ -422,6 +422,41 @@
     return { total, alto: total >= 4, nivel: total >= 4 ? 'atencao' : 'ok' };
   }
 
+  /* ---------------- soros e gotejamento ----------------
+     Necessidade hídrica de manutenção no adulto. Holliday-Segar (regra 100/50/20 por dia)
+     e a regra prática de 25–30 mL/kg/dia, que costuma ser menor e mais segura em adulto.
+     Eletrólitos de manutenção: Na 1–2 mEq/kg/dia, K 0,5–1 mEq/kg/dia (se diurese e K séricos normais). */
+  function manutencaoHidrica(peso) {
+    if (!(peso > 0)) return null;
+    let hs;
+    if (peso <= 10) hs = peso * 100;
+    else if (peso <= 20) hs = 1000 + (peso - 10) * 50;
+    else hs = 1500 + (peso - 20) * 20;
+    return {
+      hollidaySegar: hs,
+      regraMin: peso * 25,
+      regraMax: peso * 30,
+      mlhHS: hs / 24,
+      mlhMin: peso * 25 / 24,
+      mlhMax: peso * 30 / 24,
+      naMin: peso * 1, naMax: peso * 2,
+      kMin: peso * 0.5, kMax: peso * 1
+    };
+  }
+
+  /* Gotejamento por gravidade: equipo macrogotas 20 gotas/mL, microgotas 60 gotas/mL. */
+  function gotas(mlh) {
+    return { macro: mlh / 3, micro: mlh };
+  }
+  function velocidade({ volume, horas }) {
+    if (!(horas > 0)) return NaN;
+    return volume / horas;
+  }
+  function tempoInfusao({ volume, mlh }) {
+    if (!(mlh > 0)) return NaN;
+    return volume / mlh;
+  }
+
   /* ---------------- infusões contínuas ----------------
      Concentração em µg/mL (ou UI/mL para insulina, heparina e vasopressina).
      Unidades aceitas: mcg/kg/min, mcg/min, mg/h, mg/kg/h, UI/h, UI/min, UI/kg/h. */
@@ -542,7 +577,8 @@
     gasometria,
     fcPorRR, qtc, qtModificadoQRSLargo, classificaQTc, eixo,
     news2, qsofa, curb65, wellsTEP, wellsTVP, padua,
-    UNIDADES, concentracao, doseParaMlh, mlhParaDose, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
+    UNIDADES, concentracao, doseParaMlh, mlhParaDose,
+    manutencaoHidrica, gotas, velocidade, tempoInfusao, cha2ds2va, hasbled, childPugh, meldNa, glasgow,
     converteCorticoide, converteOpioide
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Calc;
