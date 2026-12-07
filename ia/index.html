@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Plantão CM IA</title>
 <style>
-/* Plano: mesma prancheta do app Plantão CM. Uma coluna de conversa, compositor fixo embaixo,
+/* Plano: mesma prancheta do app Plantão CM. Uma coluna de conversa, compositor colado embaixo,
    chips de modo no topo, prescrição em bloco mono com botão Copiar. Cor só para estado e ação.
    Claro/escuro segue data-theme do host; sem atributo, segue o sistema. Fontes do sistema. */
 :root{
@@ -23,7 +23,8 @@
   --acc:#8cb0ff;--on-acc:#0b1730;--bad:#ff8b80;--bad-bg:#341614;--warn:#f2c35b;--warn-bg:#2e2410;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-b)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-b);
+  display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 [hidden]{display:none!important}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -41,7 +42,7 @@ header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px 
 .modos button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;min-height:38px;font-weight:700;font-size:14px;cursor:pointer}
 .modos button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
 
-main{padding:12px 0 210px}
+main{padding:12px 0 16px;flex:1 0 auto}
 .aviso{background:var(--warn-bg);color:var(--ink);border-left:4px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
 .aviso b{color:var(--warn)}
 details.ctx{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
@@ -78,7 +79,7 @@ details.ctx summary small{color:var(--mut);font-weight:400}
 .rx pre{margin:0;padding:8px 12px 12px;white-space:pre-wrap;word-break:break-word;font:500 14px/1.5 var(--f-m)}
 .sm{min-height:34px;padding:5px 10px;font-size:13.5px}
 
-.comp{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.comp{position:sticky;bottom:0;z-index:6;flex:none;background:var(--card);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 .prev{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .prev div{position:relative}
 .prev img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
@@ -93,7 +94,7 @@ details.ctx summary small{color:var(--mut);font-weight:400}
 .opc input{width:18px;height:18px;accent-color:var(--acc);margin:0}
 .opc .sp{flex:1}
 .indisp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:8px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;z-index:9}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:var(--card);padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;z-index:9}
 </style>
 </head>
 <body>
